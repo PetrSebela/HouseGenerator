@@ -40,23 +40,18 @@ std::shared_ptr<Mesh> GabledRoof::GetRoofBridgeWall() {
     if (ridgeWallDistances.size() < 2)
         return std::make_shared<Mesh>();
 
-    auto gizmos = Gizmos::GetInstance();
-
     for (int i = 0; i < ridgeWallDistances.size() - 1; i += 2) {
         glm::vec3 start = SplitPoint + ridge.GetDirection() * ridgeWallDistances[i];
         glm::vec3 end = SplitPoint + ridge.GetDirection() * ridgeWallDistances[i + 1];
 
-        gizmos->DrawPoint(start);
-        gizmos->DrawPoint(end);
-
         leftWallEdges.emplace_back(
-            geo::Intersects(start, glm::vec3(0,1,0), leftPlane),
-            geo::Intersects(end, glm::vec3(0,1,0), leftPlane)
+            geo::RaycastPlane(start, glm::vec3(0,1,0), leftPlane),
+            geo::RaycastPlane(end, glm::vec3(0,1,0), leftPlane)
         );
 
         rightWallEdges.emplace_back(
-            geo::Intersects(start, glm::vec3(0,1,0), rightPlane),
-            geo::Intersects(end, glm::vec3(0,1,0), rightPlane)
+            geo::RaycastPlane(start, glm::vec3(0,1,0), rightPlane),
+            geo::RaycastPlane(end, glm::vec3(0,1,0), rightPlane)
         );
     }
     return geo::BridgeSegments(leftWallEdges, rightWallEdges);
@@ -71,9 +66,9 @@ std::vector<Segment> GabledRoof::ProjectOnRoof(const std::vector<Segment> &segme
         auto endSide = geo::Cross(relativeEnd, geo::Flatten(ridge.GetDirection()));
 
         const auto& roofPlane = startSide + endSide < 0 ? leftPlane : rightPlane;
-        auto startRoof = geo::Intersects(segment.Start, glm::vec3(0,1,0), roofPlane);
-        auto endRoof = geo::Intersects(segment.End, glm::vec3(0,1,0), roofPlane);
-        projected.emplace_back(startRoof, endRoof);
+        auto startRoof = geo::RaycastPlane(segment.Start, glm::vec3(0,1,0), roofPlane);
+        auto endRoof = geo::RaycastPlane(segment.End, glm::vec3(0,1,0), roofPlane);
+        projected.emplace_back(startRoof, endRoof, roofPlane.normal);
     }
     return projected;
 }
@@ -85,7 +80,7 @@ std::vector<SceneObject> GabledRoof::GenerateGutters(std::vector<std::vector<Seg
         gutter.MoveHead(glm::vec2(0.0,-0.075));
         gutter.Extrude(glm::vec2(-0.25,0));
         gutter.Extrude(glm::vec2(0,0.125));
-        gutter.Extrude(glm::vec2(0.3,0));
+        gutter.Extrude(glm::vec2(0.25,0));
         auto drainMesh = gutter.GetWallSet().GetMesh();
         gutters.emplace_back(drainMesh, Shader::GetShaderByName("basalt"));
     }
@@ -153,8 +148,6 @@ std::vector<SceneObject> GabledRoof::GetRoof() {
         .combined = ProjectOnRoof(perimeter.combined)
     };
 
-    gizmos->DrawSegments(projectedPerimeter.left);
-
     auto leftRegions = geo::JoinIntoRegions(projectedPerimeter.left, ridge);
     auto rightRegions = geo::JoinIntoRegions(projectedPerimeter.right, ridge);
 
@@ -175,13 +168,13 @@ std::vector<SceneObject> GabledRoof::GetRoof() {
         regions.insert(regions.end(), rightRegions.begin(), rightRegions.end());
     }
 
-    auto drains = GenerateGutters(regions);
-    roof.insert(roof.end(), drains.begin(), drains.end());
+    auto gutters = GenerateGutters(regions);
+    roof.insert(roof.end(), gutters.begin(), gutters.end());
 
     if (HighQuality) {
         auto yawTransform = glm::rotate(glm::identity<glm::mat4>(), glm::radians(RidgeAzimuth), glm::vec3(0, 1, 0));
-        glm::mat4 leftRotation = glm::rotate(glm::identity<glm::mat4>(), glm::radians(LeftDescriptor.angle + 3), ridge.GetDirection());
-        glm::mat4 rightRotation = glm::rotate(glm::identity<glm::mat4>(), glm::radians(-RightDescriptor.angle - 3), ridge.GetDirection());
+        glm::mat4 leftRotation = glm::rotate(glm::identity<glm::mat4>(), glm::radians(LeftDescriptor.angle - 5), ridge.GetDirection());
+        glm::mat4 rightRotation = glm::rotate(glm::identity<glm::mat4>(), glm::radians(-RightDescriptor.angle + 5), ridge.GetDirection());
 
         auto leftRotated = Mesh::Transform(_tile, leftRotation * yawTransform);
         auto rightRotated = Mesh::Transform(_tile, rightRotation * yawTransform);
@@ -204,6 +197,5 @@ std::vector<SceneObject> GabledRoof::GetRoof() {
             roof.emplace_back(geo::Fill(region, RidgeAzimuth - 180 - 90), Shader::GetShaderByName("tiles"));
         }
     }
-    // return{};
     return roof;
 }

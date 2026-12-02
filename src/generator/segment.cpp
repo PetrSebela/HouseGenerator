@@ -6,8 +6,12 @@ float Segment::Length() const {
     return glm::distance(Start, End);
 }
 
-glm::vec3 Segment::Normal() const {
-    return glm::cross(glm::vec3(0.0f,1.0f,0.0f), glm::normalize(End - Start));
+glm::vec3 Segment::GetNormal() const {
+    return Normal;
+}
+
+glm::vec3 Segment::GetTangent() const {
+    return glm::cross(GetNormal(), GetDirection());
 }
 
 glm::vec3 Segment::GetDirection() const{
@@ -27,6 +31,6 @@ glm::vec2 Segment::GetFlatDirection() const {
 }
 
 Segment Segment::Offset(float amount) const {
-    glm::vec3 offset = Normal() * amount;
+    glm::vec3 offset = GetNormal() * amount;
     return {Start + offset, End + offset};
 }

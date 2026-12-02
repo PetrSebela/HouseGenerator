@@ -28,38 +28,35 @@ float geo::DistanceToLine(glm::vec3 a, glm::vec3 b, glm::vec3 point) {
     return glm::distance(closest, point);
 }
 
-glm::vec2 geo::Intersection(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::vec2 bdx, bool &parallel, glm::vec2 &point) {
-    float cross = adx.x * bdx.y - adx.y * bdx.x;
-    point = glm::vec2(0);
+IntersectResult geo::Intersection(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::vec2 bdx) {
+    IntersectResult result{
+        std::numeric_limits<float>::quiet_NaN(),
+        std::numeric_limits<float>::quiet_NaN(),
+        true,
+        glm::vec2(std::numeric_limits<float>::quiet_NaN()),
+    };
 
-    if (std::abs(cross) <= 1e-3f * glm::length(adx) * glm::length(bdx)) {
-        parallel = true;
-        return glm::vec2(std::numeric_limits<float>::quiet_NaN());
-    }
+    float cross = adx.x * bdx.y - adx.y * bdx.x;
+
+    if (std::abs(cross) <= 1e-3f * glm::length(adx) * glm::length(bdx))
+        return result;
 
     glm::vec2 diff = b - a;
-    float t = (diff.x * bdx.y - diff.y * bdx.x) / cross;
-    float u = (diff.x * adx.y - diff.y * adx.x) / cross;
-
-    point = a + adx * t;
-    parallel = false;
-    return {t,u};
+    result.leftDistance = (diff.x * bdx.y - diff.y * bdx.x) / cross;
+    result.rightDistance = (diff.x * adx.y - diff.y * adx.x) / cross;
+    result.point = a + adx * result.leftDistance;
+    result.parallel = false;
+    return result;
 }
 
-glm::vec2 geo::Intersection(Segment a, Segment b, bool &parallel, glm::vec2 &point) {
-    return Intersection(a.GetStartFlat(),
-                    a.GetFlatDirection(),
-                    b.GetStartFlat(),
-                    b.GetFlatDirection(),
-                    parallel,
-                    point);
+IntersectResult geo::Intersection(Segment a, Segment b) {
+    return Intersection(a.GetStartFlat(),a.GetFlatDirection(),b.GetStartFlat(),b.GetFlatDirection());
 }
 
 std::vector<Segment> geo::Raise(std::vector<Segment> &segments, float amount) {
     std::vector<Segment> offseted;
     for (auto segment: segments) {
-        Segment offset(segment.Start + glm::vec3(0, amount, 0), segment.End + glm::vec3(0, amount, 0));
-        offseted.push_back(offset);
+        offseted.emplace_back(segment.Start + glm::vec3(0, amount, 0), segment.End + glm::vec3(0, amount, 0), segment.Normal);
     }
     return offseted;
 }
@@ -67,40 +64,31 @@ std::vector<Segment> geo::Raise(std::vector<Segment> &segments, float amount) {
 std::vector<Segment> geo::Inset(std::vector<Segment> &segments, float amount) {
     std::vector<Segment> offseted;
     for (auto &segment: segments) {
-        offseted.push_back(segment.Offset(amount));
+        auto direction = segment.GetTangent();
+        offseted.emplace_back(segment.Start + direction * amount, segment.End + direction * amount, segment.Normal);
     }
     return offseted;
 }
 
 std::vector<Segment> geo::ConnectNeighbours(std::vector<Segment> &segments, bool loop) {
     std::vector<Segment> connected;
-
     for (int i = 0; i < segments.size(); i++) {
-        auto before = segments[(i + segments.size() - 1) % segments.size()];
         auto current = segments[i];
-        auto after = segments[(i + 1) % segments.size()];
+        auto before = Intersection(current, segments[(i + segments.size() - 1) % segments.size()]);
+        auto after = Intersection(current, segments[(i + 1) % segments.size()]);
 
-        bool parallel;
+        float flatDistance = glm::length(current.GetEndFlat() - current.GetStartFlat());
+        float slope   = flatDistance > 1e-6f ? (current.End.y - current.Start.y) / flatDistance : 0.0f;
+        float leftHeight  = current.Start.y + slope * (before.parallel ? 0 : before.leftDistance);
+        float rightHeight = current.Start.y + slope * (after.parallel ? flatDistance : after.leftDistance);
 
-        glm::vec2 start = current.GetStartFlat();
-        if (i != 0 || loop) {
-            Intersection(current, before, parallel, start);
-            if (parallel)
-                start = current.GetStartFlat();
-        }
+        auto left = before.parallel ? current.Start : glm::vec3(before.point.x, leftHeight, before.point.y);
+        auto right = after.parallel ? current.End : glm::vec3(after.point.x, rightHeight, after.point.y);
 
-        glm::vec2 end = current.GetEndFlat();
-        if (i != segments.size() - 1 || loop) {
-            Intersection(current, after, parallel, end);
-            if (parallel)
-                end = current.GetEndFlat();
-        }
-
-        Segment connectedSegment(glm::vec3(start.x, current.Start.y, start.y), glm::vec3(end.x, current.End.y, end.y));
-        connected.push_back(connectedSegment);
+        connected.emplace_back(left,right, current.Normal);
     }
 
-    return  connected;
+    return connected;
 }
 
 std::shared_ptr<Mesh> geo::BridgeSegments(std::vector<Segment> &a, std::vector<Segment> &b) {
@@ -184,11 +172,6 @@ std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, float hintAngle) {
     glm::vec3 tangentBase = glm::cross(normal, glm::vec3(0,0,1));
     glm::vec3 tangent = glm::rotate(glm::identity<glm::mat4>(), glm::radians(hintAngle), normal) * glm::vec4(tangentBase, 1);
 
-    auto gizmos = Gizmos::GetInstance();
-    gizmos->DrawVector(outline[0].Start, normal, Gizmos::RED);
-    gizmos->DrawVector(outline[0].Start, tangent, Gizmos::BLUE);
-
-
     std::vector<Vertex> vertices;
     std::vector<GLuint> indices;
 
@@ -234,30 +217,6 @@ std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, float hintAngle) {
     return std::make_shared<Mesh>(vertices, indices);
 }
 
-bool geo::Intersects(std::vector<Segment> &segments, glm::vec3 a, glm::vec3 b) {
-    glm::vec2 flatStart = glm::vec2(a.x, a.z);
-    glm::vec2 flatEnd = glm::vec2(b.x, b.z);
-    auto normal = flatEnd - flatStart;
-
-    return std::any_of(segments.begin(), segments.end(), [flatStart, normal] (const Segment& segment) {
-        return Intersects(flatStart, normal, segment.GetStartFlat(), segment.GetFlatDirection());
-    });
-}
-
-bool geo::Intersects(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::vec2 bdx) {
-    float cross = adx.x * bdx.y - adx.y * bdx.x;
-
-    if (cross == 0.0f) {
-        return false;
-    }
-
-    glm::vec2 diff = b - a;
-    float t = (diff.x * bdx.y - diff.y * bdx.x) / cross;
-
-    // TODO: add propper epsilon
-    return t > 0.001 && t < 0.999;
-}
-
 bool geo::IsClockwise(glm::vec3 a, glm::vec3 b, glm::vec3 c) {
     auto ab = b - a;
     auto ac = c - a;
@@ -277,7 +236,7 @@ float geo::Distance(glm::vec3 a, Plane plane) {
     return glm::dot(a - plane.point, glm::normalize(plane.normal));
 }
 
-glm::vec3 geo::Intersects(glm::vec3 point, glm::vec3 direction, Plane plane) {
+glm::vec3 geo::RaycastPlane(glm::vec3 point, glm::vec3 direction, Plane plane) {
     const float denom = glm::dot(plane.normal, direction);
 
     if (glm::abs(denom) < 1e-8f)
@@ -297,15 +256,10 @@ std::vector<float> geo::GetIntersections(glm::vec3 point, glm::vec3 direction, s
     std::vector<float> intersections;
 
     for (const auto& segment : segments) {
-        bool parallel;
-        glm::vec2 point;
-        auto distances = Intersection(flatPoint, flatDirection, segment.GetStartFlat(), segment.GetFlatDirection(), parallel, point);
-
-        if (parallel || distances.y < 0 || distances.y > segment.Length()) {
+        auto distances = Intersection(flatPoint, flatDirection, segment.GetStartFlat(), segment.GetFlatDirection());
+        if (distances.parallel || distances.rightDistance < 0 || distances.rightDistance > segment.Length())
             continue;
-        }
-
-        intersections.push_back(distances.x);
+        intersections.push_back(distances.leftDistance);
     }
 
     std::sort(intersections.begin(), intersections.end());
@@ -344,12 +298,10 @@ BisectResult geo::BisectPolygon(const std::vector<Segment> &segments, Segment& b
             continue;
         }
 
-        bool parallel;
-        glm::vec2 point;
-        geo::Intersection(bisector, segment, parallel, point);
 
-        Segment leftHalf(segment.Start, glm::vec3(point.x, segment.Start.y,point.y));
-        Segment rightHalf(glm::vec3(point.x, segment.Start.y,point.y), segment.End);
+        auto result = Intersection(bisector, segment);
+        Segment leftHalf(segment.Start, glm::vec3(result.point.x, segment.Start.y,result.point.y));
+        Segment rightHalf(glm::vec3(result.point.x, segment.Start.y,result.point.y), segment.End);
         merged.push_back(leftHalf);
         merged.push_back(rightHalf);
 

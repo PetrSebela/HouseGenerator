@@ -28,14 +28,14 @@ std::vector<SceneObject> HippedRoof::GetRoof() {
 
 
     for (int i = 0; i < edges.size(); i++) {
-        bool parallel;
-        glm::vec2 intersection;
-        geo::Intersection(edges[i], edges[(i + 1) % edges.size()], parallel, intersection);
+        // bool parallel;
+        // glm::vec2 intersection;
+        auto result = geo::Intersection(edges[i], edges[(i + 1) % edges.size()]);
 
-        if (parallel)
+        if (result.parallel)
             continue;
 
-        glm::vec3 point(intersection.x, edges[i].End.y, intersection.y);
+        glm::vec3 point(result.point.x, edges[i].End.y, result.point.y);
         std::cout << "dsf" << std::endl;
         gizmos->DrawPoint(point);
         gizmos->DrawLine(edges[i].Start, point);

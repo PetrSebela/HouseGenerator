@@ -11,7 +11,6 @@ class Extruder {
 
 public:
     Extruder(std::vector<Segment> &active);
-
     void MoveHead(glm::vec2 offset);
     void Extrude(glm::vec2 offset);
     std::vector<Segment> GetExtruderHead();

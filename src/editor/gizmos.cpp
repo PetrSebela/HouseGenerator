@@ -64,6 +64,10 @@ void Gizmos::DrawVector(glm::vec3 start, glm::vec3 magnitude, glm::vec3 color) {
 void Gizmos::DrawSegments(std::vector<Segment> segments, glm::vec3 color) {
     for (auto segment : segments) {
         DrawLine(segment, color);
+        DrawVector(segment.Start, segment.GetNormal(), RED);
+        DrawVector(segment.Start, segment.GetTangent(), BLUE);
+        DrawVector(segment.End, segment.GetNormal(), RED);
+        DrawVector(segment.End, segment.GetTangent(), BLUE);
     }
 }
 

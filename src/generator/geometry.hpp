@@ -14,15 +14,21 @@ struct Plane {
 };
 
 struct BisectResult {
-    std::vector<Segment> left;
-    std::vector<Segment> right;
-    std::vector<Segment> combined;
+    std::vector<Segment> left;      // Segments on the left side of the bisector
+    std::vector<Segment> right;     // Segments on the right side of the bisector
+    std::vector<Segment> combined;  // Segments in original order but with bisected segments
+};
+
+struct IntersectResult {
+    float leftDistance = 0;                 // Multiple of left segment direction
+    float rightDistance = 0;                // Multiple of right segment direction
+    bool parallel = false;                  // True if intersected segments are parallel
+    glm::vec2 point = glm::vec2(0);   // Flat intersection point (projected onto y plane)
 };
 
 namespace geo {
-
     /**
-     * @return Closes point on line (a - b) from point
+     * @return Closes point on line defined by points a and b from point
      */
     glm::vec3 ClosestPointOnLine(glm::vec3 a, glm::vec3 b, glm::vec3 point);
 
@@ -33,12 +39,21 @@ namespace geo {
     /**
      * Point at which two line intersect
      */
-    glm::vec2 Intersection(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::vec2 bdx, bool &parallel, glm::vec2 &point);
+    IntersectResult Intersection(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::vec2 bdx);
 
     /**
     * Point at which two line intersect
     */
-    glm::vec2 Intersection(Segment a, Segment b, bool &parallel, glm::vec2 &point);
+    IntersectResult Intersection(Segment a, Segment b);
+
+    /**
+     * Intersection point between ray and plane
+     * @param point ray origin point
+     * @param direction ray direction
+     * @param plane
+     * @return intersection point
+     */
+    glm::vec3 RaycastPlane(glm::vec3 point, glm::vec3 direction, Plane plane);
 
     /**
      * Moves segments on y axis by amount
@@ -84,17 +99,6 @@ namespace geo {
      */
     std::shared_ptr<Mesh> Fill(std::vector<Segment> outline, float hintAngle=0);
 
-    /**
-     * Check if polygon intersects on Y plane
-     * @return True if segment defined by a and b intersect any provided segment
-     */
-    bool Intersects(std::vector<Segment>& segments, glm::vec3 a, glm::vec3 b);
-
-    /**
-     * Checks if two segments intersect
-     */
-    bool Intersects(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::vec2 bdx);
-
     bool IsClockwise(glm::vec3 a, glm::vec3 b, glm::vec3 c);
 
     bool IsInsideTriangle(glm::vec2 a, glm::vec2 b, glm::vec2 c, glm::vec2 point);
@@ -104,8 +108,6 @@ namespace geo {
     glm::vec2 Flatten(glm::vec3 a);
 
     float Distance(glm::vec3 a, Plane plane);
-
-    glm::vec3 Intersects(glm::vec3 point, glm::vec3 direction, Plane plane);
 
     std::vector<float> GetIntersections(glm::vec3 point, glm::vec3 direction, std::vector<Segment>& segments);
 

@@ -1,6 +1,7 @@
 #pragma once
 #include "glm/vec2.hpp"
 #include "glm/vec3.hpp"
+#include "glm/ext/quaternion_geometric.hpp"
 
 /**
  * Represents building wall segment
@@ -9,9 +10,11 @@ class Segment {
 public:
     glm::vec3 Start;    // Segment start
     glm::vec3 End;      // Segment end
+    glm::vec3 Normal = glm::vec3(0,1,0);
 
-    Segment(glm::vec3 start, glm::vec3 end) : Start(start), End(end) {};
-    Segment(){};
+    Segment(glm::vec3 start, glm::vec3 end) : Start(start), End(end), Normal(glm::vec3(0,1,0)) {};
+    Segment(glm::vec3 start, glm::vec3 end, glm::vec3 normal) : Start(start), End(end), Normal(normal) {};
+    Segment() {};
     ~Segment() = default;
 
     /**
@@ -22,7 +25,12 @@ public:
     /**
      * @return Segment normal on y-plane
      */
-    glm::vec3 Normal() const;
+    glm::vec3 GetNormal() const;
+
+    /**
+     * @return Segment
+     */
+    glm::vec3 GetTangent() const;
 
     /**
      * @return Segment direction vector
