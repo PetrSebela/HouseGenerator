@@ -2,7 +2,7 @@
 #include "renderer/mesh.hpp"
 #include "glm/glm.hpp"
 #include "segment.hpp"
-#include "wall.hpp"
+#include "walls/wall.hpp"
 #include "renderer/vertex.hpp"
 
 // TODO: make this module more explicit around in what space are the operation performed (2D, 3D)
@@ -94,10 +94,11 @@ namespace geo {
      * Triangulates polygon defined by vector of segments
      * Based on https://alienryderflex.com/triangulation
      * @param outline polygon outlines defined by vector of neighbouring segments
-     * @param hintAngle angle between tangent vector and vec(0,0,1) around the Y axis
+     * @param normal
+     * @param tangent
      * @return pointer to mesh object
      */
-    std::shared_ptr<Mesh> Fill(std::vector<Segment> outline, float hintAngle=0);
+    std::shared_ptr<Mesh> Fill(std::vector<Segment> outline, glm::vec3 normal, glm::vec3 tangent);
 
     bool IsClockwise(glm::vec3 a, glm::vec3 b, glm::vec3 c);
 

@@ -42,6 +42,7 @@ void Editor::RegisterCallbacks() {
             _showHighQualityModel = !_showHighQualityModel;
             _settingsChanged = true;
         }
+
         return false;
     });
 
@@ -77,7 +78,7 @@ void Editor::RegisterCallbacks() {
         _camera->SetAspectRatio((float) _windowWidth / (float) _windowHeight);
         return false;
     });
-    }
+}
 
 void Editor::DrawUI() {
     ImGui_ImplOpenGL3_NewFrame();

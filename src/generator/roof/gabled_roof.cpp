@@ -81,7 +81,8 @@ std::vector<SceneObject> GabledRoof::GenerateGutters(std::vector<std::vector<Seg
         gutter.Extrude(glm::vec2(-0.25,0));
         gutter.Extrude(glm::vec2(0,0.125));
         gutter.Extrude(glm::vec2(0.25,0));
-        auto drainMesh = gutter.GetWallSet().GetMesh();
+
+        auto drainMesh = Wall::GetMesh(gutter.GetWalls());
         gutters.emplace_back(drainMesh, Shader::GetShaderByName("basalt"));
     }
     return gutters;
@@ -190,11 +191,11 @@ std::vector<SceneObject> GabledRoof::GetRoof() {
     }
     else {
         for (const auto& region :  leftRegions) {
-            roof.emplace_back(geo::Fill(region, RidgeAzimuth - 90), Shader::GetShaderByName("tiles"));
+            roof.emplace_back(geo::Fill(region, leftNormal, ridge.GetDirection()), Shader::GetShaderByName("tiles"));
         }
 
         for (const auto& region : rightRegions) {
-            roof.emplace_back(geo::Fill(region, RidgeAzimuth - 180 - 90), Shader::GetShaderByName("tiles"));
+            roof.emplace_back(geo::Fill(region, rightNormal, -ridge.GetDirection()), Shader::GetShaderByName("tiles"));
         }
     }
     return roof;

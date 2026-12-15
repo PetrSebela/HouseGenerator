@@ -16,6 +16,7 @@ int main() {
     Shader::SetupShaders();
     Shader::ListLoadedShaders();
     auto editor = Editor::InitSingleton(window, context);
+
     editor->Run();
     return 0;
 }

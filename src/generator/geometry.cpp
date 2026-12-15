@@ -114,7 +114,7 @@ std::shared_ptr<Mesh> geo::BridgeSegments(std::vector<Segment> &a, std::vector<S
             .position = left.End,
             .normal = normal,
             .tangent = left.GetDirection(),
-            .UV = glm::vec2(left.Length(), 0)
+            .UV = glm::vec2(left.GetLength(), 0)
         });
         vertices.push_back({
             .position = right.Start,
@@ -126,7 +126,7 @@ std::shared_ptr<Mesh> geo::BridgeSegments(std::vector<Segment> &a, std::vector<S
             .position = right.End,
             .normal = normal,
             .tangent = left.GetDirection(),
-            .UV = glm::vec2(right.Length(), glm::distance(left.End, right.End))
+            .UV = glm::vec2(right.GetLength(), glm::distance(left.End, right.End))
         });
 
         int base = i * 4;
@@ -159,18 +159,17 @@ std::shared_ptr<Mesh> geo::WallsToMesh(std::vector<Wall> &walls) {
     return mesh;
 }
 
-
-std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, float hintAngle) {
+std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, glm::vec3 normal, glm::vec3 tangent) {
     if (outline.size() <= 2)
         return std::make_shared<Mesh>();
 
-    glm::vec3 normal = glm::cross(outline[0].GetDirection(), outline[1].GetDirection());
-
-    if (normal.y < 0)
-        normal = -normal;
-
-    glm::vec3 tangentBase = glm::cross(normal, glm::vec3(0,0,1));
-    glm::vec3 tangent = glm::rotate(glm::identity<glm::mat4>(), glm::radians(hintAngle), normal) * glm::vec4(tangentBase, 1);
+    auto bitangent = glm::cross(tangent, normal);
+    auto correctionMatrix = glm::inverse(glm::mat3(
+        tangent,
+        normal,
+        bitangent
+        ));
+    auto gizmos = Gizmos::GetInstance();
 
     std::vector<Vertex> vertices;
     std::vector<GLuint> indices;
@@ -180,24 +179,35 @@ std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, float hintAngle) {
         points.push_back(point.Start);
     }
 
-    glm::mat2 rotation(glm::cos(glm::radians(hintAngle)), glm::sin(glm::radians(hintAngle)),   // column 0
-           -glm::sin(glm::radians(hintAngle)), glm::cos(glm::radians(hintAngle)));
-
     int offset = 0;
     while (points.size() >= 3 && offset < points.size()) {
         auto start = points[offset];
         auto middle = points[(offset + 1) % points.size()];
         auto end = points[(offset + 2) % points.size()];
 
-        if (!IsClockwise(start, middle, end)) {
+        auto startCorrected = correctionMatrix * start;
+        auto middleCorrected = correctionMatrix * middle;
+        auto endCorrected = correctionMatrix * end;
+
+        if (!IsClockwise(startCorrected, middleCorrected, endCorrected)) {
             offset++;
             continue;
         }
 
         bool invalid = false;
-        for (int i = 0; i < points.size(); i++) {
-            invalid |= IsInsideTriangle(Flatten(start), Flatten(middle), Flatten(end), Flatten(points[i]));
+
+        for (auto point : points) {
+            if (point == start || point == middle || point == end)
+                continue;
+
+            invalid |= IsInsideTriangle(
+                Flatten(startCorrected),
+                Flatten(middleCorrected),
+                Flatten(endCorrected),
+                Flatten(correctionMatrix * point)
+            );
         }
+
         if (invalid) {
             offset++;
             continue;
@@ -209,9 +219,13 @@ std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, float hintAngle) {
         indices.push_back(vertices.size() + 1);
         indices.push_back(vertices.size() + 2);
 
-        vertices.push_back({start, glm::vec3(0), normal, tangent,rotation * glm::vec2(start.x, start.z)});
-        vertices.push_back({middle, glm::vec3(0), normal, tangent, rotation * glm::vec2(middle.x, middle.z)});
-        vertices.push_back({end, glm::vec3(0), normal, tangent, rotation * glm::vec2(end.x, end.z)});
+        auto a = Flatten(startCorrected);
+        auto b = Flatten(middleCorrected);
+        auto c = Flatten(endCorrected);
+
+        vertices.push_back({start, glm::vec3(0), normal, tangent,a});
+        vertices.push_back({middle, glm::vec3(0), normal, tangent, b});
+        vertices.push_back({end, glm::vec3(0), normal, tangent, c});
         offset = 0;
     }
     return std::make_shared<Mesh>(vertices, indices);
@@ -257,7 +271,7 @@ std::vector<float> geo::GetIntersections(glm::vec3 point, glm::vec3 direction, s
 
     for (const auto& segment : segments) {
         auto distances = Intersection(flatPoint, flatDirection, segment.GetStartFlat(), segment.GetFlatDirection());
-        if (distances.parallel || distances.rightDistance < 0 || distances.rightDistance > segment.Length())
+        if (distances.parallel || distances.rightDistance < 0 || distances.rightDistance > segment.GetLength())
             continue;
         intersections.push_back(distances.leftDistance);
     }

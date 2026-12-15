@@ -12,15 +12,10 @@
 #include "roof/hipped_roof.hpp"
 
 Generator::Generator() {
-
-    auto wallShader = Shader::GetShaderByName("wall");
-    _wall->SetShader(wallShader);
-
+    Decorator = std::make_shared<WallDecorator>();
+    RoofGenerator = std::make_shared<Roof>();
     auto foundationShader = Shader::GetShaderByName("foundation");
-
     _foundation->SetShader(foundationShader);
-
-    // TODO: add propper roof tile material
     RoofGenerator = std::make_shared<GabledRoof>();
 }
 
@@ -39,23 +34,26 @@ void Generator::RefreshModel() {
     foundation.Extrude(glm::vec2(0.2, 0));
     foundation.Extrude(glm::vec2(0, -FoundationHeight));
 
-    auto foundationSet = foundation.GetWallSet();
-    _foundation->SetMesh(foundationSet.GetMesh());
+    _foundation->SetMesh(Wall::GetMesh(foundation.GetWalls()));
 
     Extruder wall(_footprint);
     wall.MoveHead(glm::vec2(0.1, FoundationHeight));
     wall.Extrude(glm::vec2(0, LevelHeight));
-    auto wallSet = wall.GetWallSet();
-    _wall->SetMesh(wallSet.GetMesh());
 
     auto roofPerimeter = wall.GetExtruderHead();
     RoofGenerator->SetPerimeter(roofPerimeter);
     _roof = RoofGenerator->GetRoof();
+
+    Decorator->FlushRegistered();
+    Decorator->RegisterDecorated(wall.GetWalls());
+    _walls = Decorator->GetDecoratedWalls();
 }
 
 void Generator::Draw() {
     _foundation->Draw();
-    _wall->Draw();
+
+    for (auto& part: _walls)
+        part.Draw();
 
     for (auto& part: _roof)
         part.Draw();

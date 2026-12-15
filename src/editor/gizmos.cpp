@@ -71,6 +71,12 @@ void Gizmos::DrawSegments(std::vector<Segment> segments, glm::vec3 color) {
     }
 }
 
+void Gizmos::DrawTransform(glm::vec3 origin, glm::vec3 normal, glm::vec3 tangent, glm::vec3 bitangent) {
+    DrawVector(origin, normal, RED);
+    DrawVector(origin, tangent, GREEN);
+    DrawVector(origin, bitangent, BLUE);
+}
+
 glm::vec3 Gizmos::Color(int hash) {
     float hue = glm::fract(hash * 0.618034f);
     float r = glm::abs(hue * 6.0f - 3.0f) - 1.0f;

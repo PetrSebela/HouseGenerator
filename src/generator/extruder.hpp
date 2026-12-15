@@ -1,8 +1,7 @@
 #pragma once
 
 #include "segment.hpp"
-#include "wall.hpp"
-#include "wall_set.hpp"
+#include "walls/wall.hpp"
 
 class Extruder {
     std::vector<Segment> _active;
@@ -15,5 +14,4 @@ public:
     void Extrude(glm::vec2 offset);
     std::vector<Segment> GetExtruderHead();
     std::vector<Wall> GetWalls();
-    WallSet GetWallSet();
 };

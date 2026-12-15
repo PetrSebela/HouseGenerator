@@ -64,6 +64,11 @@ public:
      */
     void DrawSegments(std::vector<Segment> segments, glm::vec3 color = glm::vec3(1.0,0.0,1.0));
 
+    /**
+     * Draws transform gizmo defined by three axis vectors (RGB as per argument order)
+     */
+    void DrawTransform(glm::vec3 origin, glm::vec3 normal, glm::vec3 tangent, glm::vec3 bitangent);
+
     static glm::vec3 Color(int hash);
 
     static glm::vec3 Color(std::string hash);

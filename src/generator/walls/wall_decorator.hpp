@@ -1,0 +1,32 @@
+#pragma once
+#include <vector>
+
+#include "scene_object.hpp"
+#include "wall.hpp"
+
+class WallDecorator {
+    std::vector<Wall> _walls;
+
+    public:
+    WallDecorator();
+    WallDecorator(const WallDecorator&) = delete;
+    WallDecorator& operator=(const WallDecorator&) = delete;
+
+
+    /**
+     * Registered wall for decoration process, the wall should not be used as scene object after that
+     */
+    void RegisterDecorated(Wall wall);
+
+    void RegisterDecorated(const std::vector<Wall>& wall);
+
+    /**
+     * Removes all registered walls
+     */
+    void FlushRegistered();
+
+    /**
+     * @return Vector of scene objects that include walls and spawned decorated objects
+     */
+    std::vector<SceneObject> GetDecoratedWalls();
+};

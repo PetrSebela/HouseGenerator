@@ -46,8 +46,4 @@ std::vector<Wall> Extruder::GetWalls() {
     return walls;
 }
 
-WallSet Extruder::GetWallSet() {
-    return WallSet(_frame);
-}
-
 

@@ -8,7 +8,7 @@
 #include "renderer/shader.hpp"
 #include "glm/glm.hpp"
 #include "segment.hpp"
-#include "roof/gabled_roof.hpp"
+#include "walls/wall_decorator.hpp"
 
 /**
  * The house generator himself
@@ -16,20 +16,18 @@
 class Generator {
     std::vector<Segment> _footprint; // Base building footprint segments
     std::shared_ptr<SceneObject> _foundation = std::make_shared<SceneObject>();
-    std::shared_ptr<SceneObject> _wall = std::make_shared<SceneObject>();
-    // std::shared_ptr<SceneObject> _roof = std::make_shared<SceneObject>();
 
+    std::vector<SceneObject> _walls;
     std::vector<SceneObject> _roof;
 public:
-    std::shared_ptr<Roof> RoofGenerator = std::make_shared<Roof>();
+    std::shared_ptr<WallDecorator> Decorator;
+    std::shared_ptr<Roof> RoofGenerator;
 
     // Building parameters
     float Levels = 1;           // Number of stories
     float LevelHeight = 2.4f;   // Story height in meters
-
     float FoundationHeight = 0.4f;
 
-    
     Generator();
     ~Generator() = default;
 

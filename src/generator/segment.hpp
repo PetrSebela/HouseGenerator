@@ -20,7 +20,7 @@ public:
     /**
      * @return Segment length
      */
-    float Length() const;
+    float GetLength() const;
 
     /**
      * @return Segment normal on y-plane
@@ -58,4 +58,7 @@ public:
      * @return offseted segment
      */
     Segment Offset(float amount) const;
+
+
+    static std::vector<Segment> ToSegments(std::vector<glm::vec3> points);
 };
