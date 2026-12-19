@@ -23,7 +23,10 @@ struct IntersectResult {
     float leftDistance = 0;                 // Multiple of left segment direction
     float rightDistance = 0;                // Multiple of right segment direction
     bool parallel = false;                  // True if intersected segments are parallel
-    glm::vec2 point = glm::vec2(0);   // Flat intersection point (projected onto y plane)
+    glm::vec2 point = glm::vec2(0);         // Flat intersection point (projected onto y plane)
+
+    bool hasFallback = false;               // ONLY FOR 3D: If possible fallback was found
+    glm::vec3 fallback = glm::vec3(0);      // This point is calculated only for 3D segments
 };
 
 namespace geo {
@@ -82,13 +85,6 @@ namespace geo {
      * @return True if more area of provided segment is on the right side of the split line
      */
     bool GetSegmentSide(const Segment &segment, const Segment &bisector);
-
-    /**
-     * Converts set of walls into mesh
-     * @param walls Vector of walls
-     * @return pointer to mesh object
-     */
-    std::shared_ptr<Mesh> WallsToMesh(std::vector<Wall>& walls);
 
     /**
      * Triangulates polygon defined by vector of segments

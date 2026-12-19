@@ -50,7 +50,40 @@ IntersectResult geo::Intersection(glm::vec2 a, glm::vec2 adx, glm::vec2 b, glm::
 }
 
 IntersectResult geo::Intersection(Segment a, Segment b) {
-    return Intersection(a.GetStartFlat(),a.GetFlatDirection(),b.GetStartFlat(),b.GetFlatDirection());
+    auto result = Intersection(
+        a.GetStartFlat(),
+        a.GetFlatDirection(),
+        b.GetStartFlat(),
+        b.GetFlatDirection()
+    );
+
+    if (!result.parallel)
+        return result;
+
+    // I am not proud of how this architecture works
+    // It is very very very convoluted, but at this point this module has so much caveats
+    // so that i would like to rewrite all of it into 3D, but there is not much time left before submission.
+    // I will 
+    auto plane = glm::cross(a.GetDirection(), b.GetDirection());
+    auto bitangent = glm::cross(a.GetDirection(), plane);
+
+    auto correction = glm::inverse(glm::mat3(
+        bitangent,
+        plane,
+        glm::normalize(a.GetDirection())
+    ));
+
+    auto correctedResult = Intersection(
+        Flatten( correction * a.Start),
+        Flatten( correction * a.GetDirection()),
+        Flatten( correction * b.Start),
+        Flatten( correction * b.GetDirection())
+    );
+
+    // Allow fallback only if direction do not match
+    result.hasFallback = glm::abs(glm::dot(a.GetDirection(), b.GetDirection())) < 0.99f;
+    result.fallback = a.Start + a.GetDirection() * correctedResult.leftDistance;
+    return result;
 }
 
 std::vector<Segment> geo::Raise(std::vector<Segment> &segments, float amount) {
@@ -82,10 +115,10 @@ std::vector<Segment> geo::ConnectNeighbours(std::vector<Segment> &segments, bool
         float leftHeight  = current.Start.y + slope * (before.parallel ? 0 : before.leftDistance);
         float rightHeight = current.Start.y + slope * (after.parallel ? flatDistance : after.leftDistance);
 
-        auto left = before.parallel ? current.Start : glm::vec3(before.point.x, leftHeight, before.point.y);
-        auto right = after.parallel ? current.End : glm::vec3(after.point.x, rightHeight, after.point.y);
+        auto left = before.parallel ? (before.hasFallback ? before.fallback : current.Start) : glm::vec3(before.point.x, leftHeight, before.point.y);
+        auto right = after.parallel ? (after.hasFallback ? after.fallback : current.End) : glm::vec3(after.point.x, rightHeight, after.point.y);
 
-        connected.emplace_back(left,right, current.Normal);
+        connected.emplace_back(left, right, current.Normal);
     }
 
     return connected;
@@ -149,16 +182,6 @@ bool geo::GetSegmentSide(const Segment& segment, const  Segment& bisector) {
     return startCross + endCross > 0;
 }
 
-std::shared_ptr<Mesh> geo::WallsToMesh(std::vector<Wall> &walls) {
-    std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
-
-    for (Wall &wall : walls) {
-        mesh = Mesh::Join(mesh, wall.GetMesh());
-    }
-
-    return mesh;
-}
-
 std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, glm::vec3 normal, glm::vec3 tangent) {
     if (outline.size() <= 2)
         return std::make_shared<Mesh>();
@@ -214,19 +237,15 @@ std::shared_ptr<Mesh> geo::Fill(std::vector<Segment> outline, glm::vec3 normal, 
         }
 
         points.erase(points.begin() + (offset + 1) % points.size());
+        offset = 0;
 
         indices.push_back(vertices.size());
         indices.push_back(vertices.size() + 1);
         indices.push_back(vertices.size() + 2);
 
-        auto a = Flatten(startCorrected);
-        auto b = Flatten(middleCorrected);
-        auto c = Flatten(endCorrected);
-
-        vertices.push_back({start, glm::vec3(0), normal, tangent,a});
-        vertices.push_back({middle, glm::vec3(0), normal, tangent, b});
-        vertices.push_back({end, glm::vec3(0), normal, tangent, c});
-        offset = 0;
+        vertices.push_back({start, glm::vec3(0), normal, tangent,Flatten(startCorrected)});
+        vertices.push_back({middle, glm::vec3(0), normal, tangent, Flatten(middleCorrected)});
+        vertices.push_back({end, glm::vec3(0), normal, tangent, Flatten(endCorrected)});
     }
     return std::make_shared<Mesh>(vertices, indices);
 }
@@ -413,7 +432,8 @@ std::vector<std::vector<Segment>> geo::JoinIntoRegions(const std::vector<Segment
 
         weave.emplace_back(
             weave.back().End,
-            weave.front().Start
+            weave.front().Start,
+            weave.front().Normal
         );
         weaved.push_back(weave);
     }
