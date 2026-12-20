@@ -8,7 +8,7 @@
 
 class Roof {
 protected:
-    std::shared_ptr<Mesh> _tile = Mesh::Load("assets/models/tile.obj");
+    std::shared_ptr<Mesh> _tile = Mesh::Load("assets/models/tile_classic/tile_classic.obj");
     std::vector<Segment> _perimeter;
 
 public:

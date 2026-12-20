@@ -25,7 +25,7 @@ void main()
     // TODO: for now, this changes colors of lines and handles, should use color stored in vertices
     frag.color = vec3(0.1, 0.2, 0.9);
     frag.uv = uv;
-    frag.normal = normal;
-    frag.tangent = tangent;
+    frag.normal = mat3(model) * normal;
+    frag.tangent = mat3(model) * tangent;
     frag.lightSpacePosition = (light * model * vec4(position, 1.0)).xyz;
 }

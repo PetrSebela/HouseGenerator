@@ -123,6 +123,18 @@ void Shader::SetInt(const char *name, int value) {
     glUniform1i(uniform, value);
 }
 
+void Shader::SetVec3(const char *name, glm::vec3 value) {
+    Bind();
+    auto uniform = glGetUniformLocation(_program, name);
+    glUniform3f(uniform, value.x, value.y, value.z);
+}
+
+void Shader::SetGlobalVec3(const char *name, glm::vec3 value) {
+    for (const auto& shader: _instances) {
+        shader->SetVec3(name, value);
+    }
+}
+
 void Shader::SetGlobalMatrix4x4(const char *name, glm::mat4 matrix) {
     for (const auto& shader: _instances) {
         shader->SetMatrix4x4(name, matrix);
@@ -147,29 +159,42 @@ void Shader::SetupShaders() {
 
     auto plasterAlbedo = Texture::LoadTexture("assets/textures/plaster/albedo.jpg");
     auto plasterNormal = Texture::LoadTexture("assets/textures/plaster/normal.jpg");
-    auto wallShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/wall.frag", "wall");
+    auto wallShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "wall");
     wallShader->SetTexture2D(GL_TEXTURE1, plasterAlbedo);
     wallShader->SetTexture2D(GL_TEXTURE2, plasterNormal);
 
     auto concreteAlbedo = Texture::LoadTexture("assets/textures/concrete/albedo.jpg");
     auto concreteNormal = Texture::LoadTexture("assets/textures/concrete/normal.jpg");
-    auto foundationShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/wall.frag", "foundation");
+    auto foundationShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "foundation");
     foundationShader->SetTexture2D(GL_TEXTURE1, concreteAlbedo);
     foundationShader->SetTexture2D(GL_TEXTURE2, concreteNormal);
 
-
     auto basaltAlbedo = Texture::LoadTexture("assets/textures/basalt/albedo.jpg");
     auto basaltNormal = Texture::LoadTexture("assets/textures/basalt/normal.jpg");
-    auto basaltShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/wall.frag", "basalt");
+    auto basaltShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "basalt");
     basaltShader->SetTexture2D(GL_TEXTURE1, basaltAlbedo);
     basaltShader->SetTexture2D(GL_TEXTURE2, basaltNormal);
 
-
-    auto tilesAlbedo = Texture::LoadTexture("assets/textures/tiles/albedo.jpg");
-    auto tilesNormal = Texture::LoadTexture("assets/textures/tiles/normal.jpg");
-    auto tilesShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/wall.frag", "tiles");
+    auto tilesAlbedo = Texture::LoadTexture("assets/textures/roof_tiles2/albedo.jpg");
+    auto tilesNormal = Texture::LoadTexture("assets/textures/roof_tiles2/normal.jpg");
+    auto tilesShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "tiles");
     tilesShader->SetTexture2D(GL_TEXTURE1, tilesAlbedo);
     tilesShader->SetTexture2D(GL_TEXTURE2, tilesNormal);
+
+    auto airconAlbedo = Texture::LoadTexture("assets/models/aircon/albedo.jpeg");
+    auto airconNormal = Texture::LoadTexture("assets/models/aircon/normal.png");
+    auto airconShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "aircon");
+    airconShader->SetTexture2D(GL_TEXTURE1, airconAlbedo);
+    airconShader->SetTexture2D(GL_TEXTURE2, airconNormal);
+
+    auto ventAlbedo = Texture::LoadTexture("assets/models/vent/albedo.png");
+    auto ventNormal = Texture::LoadTexture("assets/models/vent/normal.png");
+    auto ventShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "vent");
+    ventShader->SetTexture2D(GL_TEXTURE1, ventAlbedo);
+    ventShader->SetTexture2D(GL_TEXTURE2, ventNormal);
+
+    auto windowShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/window.frag", "window");
+    windowShader->SetTexture2D(GL_TEXTURE0, skyboxTexture);
 }
 
 void Shader::ListLoadedShaders() {

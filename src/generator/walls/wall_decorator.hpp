@@ -11,8 +11,7 @@ class WallDecorator {
     WallDecorator();
     WallDecorator(const WallDecorator&) = delete;
     WallDecorator& operator=(const WallDecorator&) = delete;
-
-
+    
     /**
      * Registered wall for decoration process, the wall should not be used as scene object after that
      */

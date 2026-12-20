@@ -210,6 +210,10 @@ std::shared_ptr<Mesh> Mesh::Load(std::string path) {
     std::vector<GLuint> indices;
 
     std::ifstream file(path);
+    if (!file.is_open()) {
+        throw std::runtime_error("Could not open " + path);
+    }
+
     std::string line;
     while (std::getline(file, line)) {
         auto columns = Utils::Split(line, " ");

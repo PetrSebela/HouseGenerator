@@ -13,15 +13,15 @@ struct RoofPlaneDescriptor {
  * https://wiki.openstreetmap.org/wiki/Tag:roof:shape%3Dgabled
  */
 class GabledRoof : public Roof {
-    Plane leftPlane;    // Left roof plane
-    Plane rightPlane;   // Right roof plane
+    Plane _leftPlane;    // Left roof plane
+    Plane _rightPlane;   // Right roof plane
 
-    glm::vec3 leftNormal;   // Left plane normal
-    glm::vec3 rightNormal;  // Right plane normal
-    glm::vec3 leftTangent;  // Left plane tangent (used as fill direction for tiles)
-    glm::vec3 rightTangent; // Right plane tangent (used as fill direction for tiles)
+    glm::vec3 _leftNormal;   // Left plane normal
+    glm::vec3 _rightNormal;  // Right plane normal
+    glm::vec3 _leftTangent;  // Left plane tangent (used as fill direction for tiles)
+    glm::vec3 _rightTangent; // Right plane tangent (used as fill direction for tiles)
 
-    Segment ridge;  // Desired ridge splitting the two roof sides
+    Segment _ridge;  // Desired ridge splitting the two roof sides
 
     /**
      * Fills provided regions using line fill algorithm
@@ -47,6 +47,8 @@ class GabledRoof : public Roof {
      * Generates rain gutters
      */
     std::vector<SceneObject> GenerateGutters(std::vector<std::vector<Segment>> segments);
+
+    std::vector<SceneObject> GenerateRidges(const Segment& ridge, float offset);
 
 public:
     glm::vec3 SplitPoint = glm::vec3(0.0f);   // Point through which the roof ridge passes (y coordinate is ignored)

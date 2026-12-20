@@ -1,0 +1,26 @@
+# Blender 5.3.1 MTL File: 'Air_conditioning1.blend'
+# www.blender.org
+
+newmtl Air_conditioning
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Air_conditioning1_baseColor.jpg
+map_Ns Air_conditioning1_roughness.jpg
+map_refl Air_conditioning1_metallic.jpg
+map_Bump -bm 1.000000 Air_conditioning1_normal.png
+
+newmtl cable
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd C1_baseColor.jpg
+map_Ns C1_roughness.jpg
+map_refl C1_metallic.jpg
+map_Bump -bm 1.000000 C1_normal.png

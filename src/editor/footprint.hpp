@@ -21,12 +21,12 @@ class Footprint {
 
     // Following shapes cannot be static, as they create their own opengl object which is not initialized at that point
     std::vector<Handle> L_SHAPE = {
-        Handle(glm::vec3(5,0,3)),
-        Handle(glm::vec3(5,0,0)),
-        Handle(glm::vec3(7,0,0)),
-        Handle(glm::vec3(7,0,-3)),
-        Handle(glm::vec3(-5,0,-3)),
-        Handle(glm::vec3(-5,0,3)),
+        Handle(glm::vec3(3.5,0,4)),
+        Handle(glm::vec3(3.5,0,-1)),
+        Handle(glm::vec3(1.5,0,-1)),
+        Handle(glm::vec3(1.5,0,-4)),
+        Handle(glm::vec3(-3.5,0,-4)),
+        Handle(glm::vec3(-3.5,0,4)),
     };
 
     std::vector<Handle> BOX_SHAPE = {

@@ -4,6 +4,20 @@
 ## Features
 
 ## TODO
-- [ ] Polygon filling with propper uv mapping
-- [ ] Generic decoration placement
-- [ ] Wall window generation
+Generic decoration system
+- Doors
+- Windows
+  - Balcony
+- AC
+- Dryer outlets
+
+Splits
+- Perimeter splitting
+  - Support pillars
+  - Balcony?
+    - n-th floor metric
+    - Split-Cover?
+
+
+BUGS:
+- thick gutters do not line up at roof ridge

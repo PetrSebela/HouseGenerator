@@ -1,6 +1,7 @@
 #include <iostream>
 
 #include "editor/editor.hpp"
+#include "walls/decoration.hpp"
 
 int main() {
     SDL_Init(SDL_INIT_VIDEO);
@@ -15,6 +16,11 @@ int main() {
 
     Shader::SetupShaders();
     Shader::ListLoadedShaders();
+
+
+    Decoration::LoadDecorations();
+    Decoration::ListLoadedDecorations();
+
     auto editor = Editor::InitSingleton(window, context);
 
     editor->Run();

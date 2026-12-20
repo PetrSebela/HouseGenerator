@@ -1,0 +1,14 @@
+# Blender 5.3.1 MTL File: 'zoo.blend'
+# www.blender.org
+
+newmtl T_Vent
+Ka 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd SM_Vent_T_Vent_BaseColor.png
+map_Ns SM_Vent_T_Vent_Roughness.png
+map_refl SM_Vent_T_Vent_Metallic.png
+map_Bump -bm 1.000000 SM_Vent_T_Vent_Normal.png

@@ -81,51 +81,53 @@ void Editor::RegisterCallbacks() {
 }
 
 void Editor::DrawUI() {
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_AlwaysAutoResize;
+
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-    // ImGui::ShowDemoWindow();
+    auto viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(
+        ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 10, viewport->WorkPos.y + 10),
+        ImGuiCond_Always,
+        ImVec2(1.0f, 0.0f)
+    );
 
-    ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
-    ImGui::Begin("Performance", &_running, flags);
-
-    ImGui::SetWindowPos({10, 10});
-    int width, height;
-    SDL_GetWindowSize(_window, &width, &height);
-    ImGui::SetWindowSize({width * 0.25f, height - 20.0f});
-
+    // Rendering
+    ImGui::Begin("Rendering", &_running, flags);
+    ImGui::Text("Rendering");
     auto deltaMilis = (SDL_GetTicksNS() - _lastFrameTime) / 1000000.0f;
     _frametimes.push_back(deltaMilis);
     if (_frametimes.size() > 100)
         _frametimes.erase(_frametimes.begin());
-
     _lastFrameTime = SDL_GetTicksNS();
 
     auto avg = std::accumulate(_frametimes.begin(), _frametimes.end(), 0.0f) / _frametimes.size();
     ImGui::Text("Frametime (last 100 avg): %lf ms", avg);
-
     ImGui::PlotLines("Frametimes", _frametimes.data(), _frametimes.size());
+    const char* items[] = {"Composite", "Albedo", "Position", "Normal", "Depth", "Shadow", "PP Target"};
+    ImGui::Combo("Buffer view", (int*)&_bufferView, items, 7);
+    ImGui::End();
 
+    // Generator config
+    ImGui::Begin("Generator", &_running, flags);
+    ImGui::Text("Generator");
+    ImGui::SetWindowPos({10, 10});
     ImGui::Checkbox("Use wireframe", &_wireframe);
     ImGui::Checkbox("Relax selected", &_footprint->Relax);
     ImGui::Checkbox("Snap to grid", &_footprint->SnapToGrid);
     ImGui::SliderFloat("Grid size", &_footprint->GridSize, 0.01, 1.0f);
+    auto prevSize = ImGui::GetWindowSize();
 
-    const char* items[] = {"Composite", "Albedo", "Position", "Normal", "Depth", "Shadow", "PP Target"};
-    ImGui::Combo("Buffer view", (int*)&_bufferView, items, 7);
-
-
-    ImGui::Spacing();
-    ImGui::Spacing();
-    ImGui::Spacing();
-    ImGui::Spacing();
-    ImGui::Spacing();
+    // Roof generator config
+    ImGui::End();
+    ImGui::Begin("Roofs", &_running, flags);
+    ImGui::SetWindowPos({prevSize.x + 20, 10});
 
     ImGui::Text("Roof settings");
     _settingsChanged = false;
     _settingsChanged |= ImGui::Checkbox("Show high quality", &_showHighQualityModel);
-
 
     if (auto generator = std::dynamic_pointer_cast<GabledRoof>(_generator->RoofGenerator)) {
         generator->HighQuality = _showHighQualityModel;
@@ -152,8 +154,8 @@ void Editor::DrawUI() {
             _settingsChanged |= ImGui::SliderFloat("Right roof angle", &generator->RightDescriptor.angle, -45, 45);
         }
     }
-
     ImGui::End();
+
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
@@ -363,6 +365,7 @@ void Editor::Run() {
 
         Shader::SetGlobalMatrix4x4("light", _shadowCamera->GetMatrix());
         Shader::SetGlobalMatrix4x4("view", _camera->GetMatrix());
+        Shader::SetGlobalVec3("camera_pos", _camera->GetPosition());
 
         RenderLightmap(grid, lightShader);
         RenderScene(skybox, skyboxShader, grid);

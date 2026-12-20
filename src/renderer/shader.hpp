@@ -56,6 +56,9 @@ public:
     void SetTexture2D(GLuint unit, GLuint texture);
     void SetFloat(const char* name, float value);
     void SetInt(const char* name, int value);
+    void SetVec3(const char* name, glm::vec3 value);
+
+    static void SetGlobalVec3(const char* name, glm::vec3 value);
 
     /**
      * Sets matrix to all shader instances

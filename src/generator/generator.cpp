@@ -38,6 +38,7 @@ void Generator::RefreshModel() {
 
     Extruder wall(_footprint);
     wall.MoveHead(glm::vec2(0.1, FoundationHeight));
+    // for (auto i = 0; i < 4; i++)
     wall.Extrude(glm::vec2(0, LevelHeight));
 
     auto roofPerimeter = wall.GetExtruderHead();

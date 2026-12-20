@@ -1,5 +1,9 @@
 #include "wall_decorator.hpp"
 
+#include "decoration.hpp"
+#include "geometry.hpp"
+#include "gizmos.hpp"
+
 WallDecorator::WallDecorator() {
 }
 
@@ -16,11 +20,34 @@ void WallDecorator::FlushRegistered() {
 }
 
 std::vector<SceneObject> WallDecorator::GetDecoratedWalls() {
+    auto gizmos = Gizmos::GetInstance();
     std::shared_ptr<Mesh> mesh = std::make_shared<Mesh>();
+    std::vector<SceneObject> decorations;
+
+    auto airconDecoration = Decoration::GetDecorationByName("aircon");
+    auto aircon = airconDecoration.GetSceneObject();
+    auto windowDecoration = Decoration::GetDecorationByName("window");
+    auto window = windowDecoration.GetSceneObject();
+
     for (auto& wall : _walls) {
+        wall.AddCutout(
+            glm::vec2(1,0.9),
+            windowDecoration.GetFootprint()
+        );
+        window.SetPosition(wall.ToWallSpace(glm::vec2(1,0.9) + windowDecoration.GetFootprint() / 2.0f));
+        window.Align(wall.GetNormal(), wall.GetBitangent());
+        decorations.push_back(window);
+
+        auto point = wall.ToWallSpace(glm::vec2(4,1) + airconDecoration.GetFootprint() / 2.0f);
+        aircon.SetPosition(point);
+        aircon.Align(wall.GetTangent(), wall.GetBitangent());
+        decorations.push_back(aircon);
+
+
+
         mesh->Join(wall.GetMesh());
     }
-    return {
-        SceneObject(mesh, Shader::GetShaderByName("wall"))
-    };
+
+    decorations.emplace_back(mesh, Shader::GetShaderByName("wall"));
+    return decorations;
 }

@@ -26,7 +26,7 @@ Footprint::Footprint(Editor* editor) {
     _outline = Line();
     _outline.SetLoop(true);
 
-    _handles = BOX_SHAPE;
+    _handles = L_SHAPE;
     UpdateLine();
 
     editor->RegisterEvent(SDL_EVENT_KEY_DOWN, [this](const SDL_Event *event) {

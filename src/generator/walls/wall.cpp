@@ -1,54 +1,59 @@
 #include "wall.hpp"
 
+#include <algorithm>
+
 #include "geometry.hpp"
+#include "gizmos.hpp"
+
+Wall::Wall(Segment bottom, Segment top) {
+    _segments = Segment::ToSegments({bottom.Start, bottom.End, top.End, top.Start, bottom.Start});
+
+    _tangent = bottom.GetDirection();
+    _normal = glm::cross(_tangent, glm::normalize(top.Start - bottom.Start));
+    _bitangent = glm::cross(_normal, _tangent);
+
+    _origin = bottom.Start;
+}
 
 std::shared_ptr<Mesh> Wall::GetMesh() {
+    return geo::Fill(_segments, _normal, _tangent);
+}
 
+std::vector<Segment> Wall::GetSegments() {
+    return _segments;
+}
 
+glm::vec3 Wall::ToWallSpace(glm::vec2 position) {
+    auto wallTransform = glm::mat3(_tangent, _bitangent, _normal);
+    return _origin + wallTransform * glm::vec3(position, 0);
+}
 
+void Wall::AddCutout(glm::vec2 position, glm::vec2 size) {
+    AddCutout({
+        position + glm::vec2(0, 0),
+        position + glm::vec2(0, size.y),
+        position + glm::vec2(size.x, size.y),
+        position + glm::vec2(size.x, 0)
+    });
+}
 
-    auto wallTangent = _bottom.GetDirection();
-    auto wallNormal = glm::cross(wallTangent, glm::normalize(_top.Start - _bottom.Start));
-    return geo::Fill(Segment::ToSegments({_bottom.Start, _bottom.End, _top.End, _top.Start, _bottom.Start}), wallNormal, wallTangent);
+void Wall::AddCutout(const std::vector<glm::vec2> &points) {
+    std::vector<glm::vec3> wallPoints;
+    for (const auto& point: points) {
+        wallPoints.push_back(ToWallSpace(point));
+    }
 
-    std::vector<GLuint> indices {0,1,2,1,2,3};
+    auto splicePoint = ToWallSpace(points.front());
+    wallPoints.push_back(splicePoint);
+    auto cutout = Segment::ToSegments(wallPoints);
 
-    // auto wallTangent = _bottom.GetDirection();
-    // auto wallNormal = glm::cross(wallTangent, glm::normalize(_top.Start - _bottom.Start));
+    auto spliceSegment = std::min_element(_segments.begin(), _segments.end(), [splicePoint](const Segment& a, const Segment& b) {
+        return glm::distance(a.End, splicePoint) < glm::distance(b.End, splicePoint);
+    });
 
-    float wallHeight = glm::distance(_bottom.Start, _top.Start);
-    float wallWidth = _bottom.GetLength();
-    float baseHeight = _bottom.Start.y;
-
-
-    std::vector<Vertex> vertices {
-    {
-            .position = _bottom.Start,
-            .normal = wallNormal,
-            .tangent = wallTangent,
-            .UV = glm::vec2(0, baseHeight),
-        },
-    {
-            .position = _bottom.End,
-            .normal = wallNormal,
-            .tangent = wallTangent,
-            .UV = glm::vec2(wallWidth, baseHeight),
-        },
-    {
-            .position = _top.Start,
-            .normal = wallNormal,
-            .tangent = wallTangent,
-            .UV = glm::vec2(0, baseHeight + wallHeight),
-        },
-    {
-            .position = _top.End,
-            .normal = wallNormal,
-            .tangent = wallTangent,
-            .UV = glm::vec2(wallWidth, baseHeight + wallHeight),
-        }
-    };
-
-    return std::make_shared<Mesh>(vertices, indices);
+    cutout.emplace(cutout.begin(), spliceSegment->End, splicePoint);
+    cutout.emplace_back(splicePoint, spliceSegment->End);
+    _segments.insert(spliceSegment + 1, cutout.begin(), cutout.end());
 }
 
 std::shared_ptr<Mesh> Wall::GetMesh(std::vector<Wall> walls) {

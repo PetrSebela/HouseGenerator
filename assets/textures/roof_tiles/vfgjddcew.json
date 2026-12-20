@@ -1,0 +1,608 @@
+{
+  "assetCategories": {
+    "surface": {
+      "roofing": {
+        "old": {}
+      }
+    }
+  },
+  "averageColor": "#000000",
+  "categories": [
+    "surface",
+    "roofing",
+    "old"
+  ],
+  "comp_version": 1,
+  "description": "",
+  "displacementBias": 0.343854,
+  "displacementCalibrationAccuracy": 0.990024,
+  "displacementScale": 14.888981,
+  "environment": {
+    "biome": "urban",
+    "region": "Asia"
+  },
+  "highest_available_res": 8192,
+  "id": "vfgjddcew",
+  "json": {
+    "contentLength": 12756,
+    "uri": "vfgjddcew.json"
+  },
+  "maps": [
+    {
+      "averageColor": "#C9C9C9",
+      "bitDepth": 32,
+      "colorSpace": "sRGB",
+      "contentLength": 181338864,
+      "maxIntensity": 255,
+      "mimeType": "image/x-exr",
+      "minIntensity": 114,
+      "name": "AO",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "ao",
+      "uri": "vfgjddcew_8K_AO.exr"
+    },
+    {
+      "averageColor": "#C9C9C9",
+      "bitDepth": 8,
+      "colorSpace": "sRGB",
+      "contentLength": 31124054,
+      "maxIntensity": 255,
+      "mimeType": "image/jpeg",
+      "minIntensity": 114,
+      "name": "AO",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "ao",
+      "uri": "vfgjddcew_8K_AO.jpg"
+    },
+    {
+      "averageColor": "#241F20",
+      "bitDepth": 16,
+      "colorSpace": "sRGB",
+      "contentLength": 219513168,
+      "maxIntensity": 52,
+      "mimeType": "image/x-exr",
+      "minIntensity": 14,
+      "name": "Basecolor",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "basecolor",
+      "uri": "vfgjddcew_8K_Basecolor.exr"
+    },
+    {
+      "averageColor": "#241F20",
+      "bitDepth": 8,
+      "colorSpace": "sRGB",
+      "contentLength": 22818752,
+      "maxIntensity": 52,
+      "mimeType": "image/jpeg",
+      "minIntensity": 14,
+      "name": "Basecolor",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "basecolor",
+      "uri": "vfgjddcew_8K_Basecolor.jpg"
+    },
+    {
+      "averageColor": "#808080",
+      "bitDepth": 32,
+      "colorSpace": "Linear",
+      "contentLength": 178974013,
+      "maxIntensity": 255,
+      "mimeType": "image/x-exr",
+      "minIntensity": 0,
+      "name": "Bump",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "bump",
+      "uri": "vfgjddcew_8K_Bump.exr"
+    },
+    {
+      "averageColor": "#808080",
+      "bitDepth": 8,
+      "colorSpace": "Linear",
+      "contentLength": 8176774,
+      "maxIntensity": 255,
+      "mimeType": "image/jpeg",
+      "minIntensity": 0,
+      "name": "Bump",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "bump",
+      "uri": "vfgjddcew_8K_Bump.jpg"
+    },
+    {
+      "averageColor": "#FFFFFF",
+      "bitDepth": 32,
+      "colorSpace": "sRGB",
+      "contentLength": 211780235,
+      "maxIntensity": 255,
+      "mimeType": "image/x-exr",
+      "minIntensity": 255,
+      "name": "Cavity",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "cavity",
+      "uri": "vfgjddcew_8K_Cavity.exr"
+    },
+    {
+      "averageColor": "#FFFFFF",
+      "bitDepth": 8,
+      "colorSpace": "sRGB",
+      "contentLength": 43176165,
+      "maxIntensity": 255,
+      "mimeType": "image/jpeg",
+      "minIntensity": 255,
+      "name": "Cavity",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "cavity",
+      "uri": "vfgjddcew_8K_Cavity.jpg"
+    },
+    {
+      "averageColor": "#818181",
+      "bitDepth": 32,
+      "colorSpace": "Linear",
+      "contentLength": 264438210,
+      "maxIntensity": 201,
+      "mimeType": "image/x-exr",
+      "minIntensity": 85,
+      "name": "Displacement",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "displacement",
+      "uri": "vfgjddcew_8K_Displacement.exr"
+    },
+    {
+      "averageColor": "#818181",
+      "bitDepth": 8,
+      "colorSpace": "Linear",
+      "contentLength": 3384279,
+      "maxIntensity": 201,
+      "mimeType": "image/jpeg",
+      "minIntensity": 85,
+      "name": "Displacement",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "displacement",
+      "uri": "vfgjddcew_8K_Displacement.jpg"
+    },
+    {
+      "averageColor": "#636363",
+      "bitDepth": 32,
+      "colorSpace": "Linear",
+      "contentLength": 181888635,
+      "maxIntensity": 143,
+      "mimeType": "image/x-exr",
+      "minIntensity": 25,
+      "name": "Gloss",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "gloss",
+      "uri": "vfgjddcew_8K_Gloss.exr"
+    },
+    {
+      "averageColor": "#636363",
+      "bitDepth": 8,
+      "colorSpace": "Linear",
+      "contentLength": 28222566,
+      "maxIntensity": 143,
+      "mimeType": "image/jpeg",
+      "minIntensity": 25,
+      "name": "Gloss",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "gloss",
+      "uri": "vfgjddcew_8K_Gloss.jpg"
+    },
+    {
+      "averageColor": "#8B8BF5",
+      "bitDepth": 16,
+      "colorSpace": "Linear",
+      "contentLength": 187825427,
+      "maxIntensity": 177,
+      "mimeType": "image/x-exr",
+      "minIntensity": 117,
+      "name": "Normal",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "normal",
+      "uri": "vfgjddcew_8K_Normal.exr"
+    },
+    {
+      "averageColor": "#8B8BF5",
+      "bitDepth": 8,
+      "colorSpace": "Linear",
+      "contentLength": 64589081,
+      "maxIntensity": 177,
+      "mimeType": "image/jpeg",
+      "minIntensity": 117,
+      "name": "Normal",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "normal",
+      "uri": "vfgjddcew_8K_Normal.jpg"
+    },
+    {
+      "averageColor": "#9C9C9C",
+      "bitDepth": 32,
+      "colorSpace": "Linear",
+      "contentLength": 174714785,
+      "maxIntensity": 230,
+      "mimeType": "image/x-exr",
+      "minIntensity": 112,
+      "name": "Roughness",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "roughness",
+      "uri": "vfgjddcew_8K_Roughness.exr"
+    },
+    {
+      "averageColor": "#9C9C9C",
+      "bitDepth": 8,
+      "colorSpace": "Linear",
+      "contentLength": 27710619,
+      "maxIntensity": 230,
+      "mimeType": "image/jpeg",
+      "minIntensity": 112,
+      "name": "Roughness",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "roughness",
+      "uri": "vfgjddcew_8K_Roughness.jpg"
+    },
+    {
+      "averageColor": "#383838",
+      "bitDepth": 16,
+      "colorSpace": "sRGB",
+      "contentLength": 229667205,
+      "maxIntensity": 56,
+      "mimeType": "image/x-exr",
+      "minIntensity": 56,
+      "name": "Specular",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "specular",
+      "uri": "vfgjddcew_8K_Specular.exr"
+    },
+    {
+      "averageColor": "#383838",
+      "bitDepth": 8,
+      "colorSpace": "sRGB",
+      "contentLength": 25478982,
+      "maxIntensity": 56,
+      "mimeType": "image/jpeg",
+      "minIntensity": 56,
+      "name": "Specular",
+      "physicalSize": "2x2",
+      "resolution": "8192x8192",
+      "type": "specular",
+      "uri": "vfgjddcew_8K_Specular.jpg"
+    }
+  ],
+  "meta": [
+    {
+      "key": "scanArea",
+      "name": "Scan Area",
+      "value": "2x2 m"
+    },
+    {
+      "key": "height",
+      "name": "Height",
+      "value": "0.091 m"
+    },
+    {
+      "key": "tileable",
+      "name": "Tileable",
+      "value": true
+    },
+    {
+      "key": "tiling_directions",
+      "name": "Tiling Directions",
+      "value": [
+        "x",
+        "y"
+      ]
+    },
+    {
+      "key": "texelDensity",
+      "name": "Texel Density",
+      "value": "4096 px/m"
+    },
+    {
+      "key": "calibration",
+      "name": "Calibration",
+      "value": "GretagMacbeth ColorChecker Color Rendition Chart"
+    },
+    {
+      "key": "scanner",
+      "name": "Scanner",
+      "value": "MKX"
+    }
+  ],
+  "models": [],
+  "name": "Japanese Roof Tiles",
+  "pack": {
+    "_id": "roofs",
+    "name": "Roofs"
+  },
+  "physicalSize": null,
+  "points": 2,
+  "previews": {
+    "images": [
+      {
+        "contentLength": 210513,
+        "resolution": "360x360",
+        "tags": [
+          "thumb"
+        ],
+        "uri": "vfgjddcew_Grid_360.png"
+      },
+      {
+        "contentLength": 283145,
+        "resolution": "420x420",
+        "tags": [
+          "thumb"
+        ],
+        "uri": "vfgjddcew_Grid_420.png"
+      },
+      {
+        "contentLength": 825050,
+        "resolution": "720x720",
+        "tags": [
+          "thumb",
+          "retina"
+        ],
+        "uri": "vfgjddcew_Grid_720.png"
+      },
+      {
+        "contentLength": 1122839,
+        "resolution": "840x840",
+        "tags": [
+          "thumb",
+          "retina"
+        ],
+        "uri": "vfgjddcew_Grid_840.png"
+      },
+      {
+        "contentLength": 2877090,
+        "resolution": "1440x768",
+        "tags": [
+          "preview",
+          "clay"
+        ],
+        "uri": "vfgjddcew_PopupClay_1440.png"
+      },
+      {
+        "contentLength": 5339885,
+        "resolution": "1920x1080",
+        "tags": [
+          "preview",
+          "clay"
+        ],
+        "uri": "vfgjddcew_PopupClay_1920.png"
+      },
+      {
+        "contentLength": 11431370,
+        "resolution": "2880x1536",
+        "tags": [
+          "preview",
+          "clay",
+          "retina"
+        ],
+        "uri": "vfgjddcew_PopupClay_2880.png"
+      },
+      {
+        "contentLength": 21460117,
+        "resolution": "3840x2160",
+        "tags": [
+          "preview",
+          "clay",
+          "retina"
+        ],
+        "uri": "vfgjddcew_PopupClay_3840.png"
+      },
+      {
+        "contentLength": 2801434,
+        "resolution": "1440x768",
+        "tags": [
+          "preview",
+          "tiled"
+        ],
+        "uri": "vfgjddcew_PopupTiled_1440.png"
+      },
+      {
+        "contentLength": 5207970,
+        "resolution": "1920x1080",
+        "tags": [
+          "preview",
+          "tiled"
+        ],
+        "uri": "vfgjddcew_PopupTiled_1920.png"
+      },
+      {
+        "contentLength": 11042160,
+        "resolution": "2880x1536",
+        "tags": [
+          "preview",
+          "tiled",
+          "retina"
+        ],
+        "uri": "vfgjddcew_PopupTiled_2880.png"
+      },
+      {
+        "contentLength": 20781646,
+        "resolution": "3840x2160",
+        "tags": [
+          "preview",
+          "tiled",
+          "retina"
+        ],
+        "uri": "vfgjddcew_PopupTiled_3840.png"
+      },
+      {
+        "contentLength": 2725995,
+        "resolution": "1440x768",
+        "tags": [
+          "preview"
+        ],
+        "uri": "vfgjddcew_Popup_1440.png"
+      },
+      {
+        "contentLength": 5063124,
+        "resolution": "1920x1080",
+        "tags": [
+          "preview"
+        ],
+        "uri": "vfgjddcew_Popup_1920.png"
+      },
+      {
+        "contentLength": 10796038,
+        "resolution": "2880x1536",
+        "tags": [
+          "preview",
+          "retina"
+        ],
+        "uri": "vfgjddcew_Popup_2880.png"
+      },
+      {
+        "contentLength": 20442402,
+        "resolution": "3840x2160",
+        "tags": [
+          "preview",
+          "retina"
+        ],
+        "uri": "vfgjddcew_Popup_3840.png"
+      }
+    ],
+    "relativeSize": "1x1",
+    "scaleReferences": []
+  },
+  "process_date": "2024-04-16 23:00:11",
+  "properties": [],
+  "referencePreviews": {
+    "maps": [],
+    "models": []
+  },
+  "references": [],
+  "revised": false,
+  "revision": 0,
+  "semanticTags": {
+    "architectural_style": {},
+    "asset_type": "surface",
+    "color": [
+      "Brown",
+      "Black"
+    ],
+    "contains": [
+      "kawara",
+      "clay",
+      "dirt"
+    ],
+    "country": "Japan",
+    "descriptive": [
+      "old",
+      "worn",
+      "weathered",
+      "tiled",
+      "blackened",
+      "dirty"
+    ],
+    "environment": [
+      "rural"
+    ],
+    "industry": [
+      "games",
+      "archviz",
+      "VFX"
+    ],
+    "interior_exterior": [
+      "exterior"
+    ],
+    "locations": {
+      "Asia": {
+        "Japan": {}
+      }
+    },
+    "maxSize": 2,
+    "minSize": 2,
+    "name": "Japanese Roof Tiles",
+    "orientation": [
+      "roof"
+    ],
+    "region": "Asia",
+    "resolution": 8192,
+    "state": [
+      "old"
+    ],
+    "subject_matter": "manmade",
+    "theme": [
+      "roofings",
+      "temples",
+      "shrines",
+      "exteriors",
+      "rural",
+      "construction",
+      "houses",
+      "cottages",
+      "homes"
+    ]
+  },
+  "tags": [
+    "brown",
+    "red",
+    "blue",
+    "orange",
+    "exteriors",
+    "roofing",
+    "roof top",
+    "home",
+    "house",
+    "tiles",
+    "roof tiles",
+    "moss",
+    "lichen",
+    "old",
+    "worn",
+    "mossy",
+    "painted"
+  ],
+  "texelDensity": 4096,
+  "texture_type": "basic",
+  "ue_plugin_archives": [
+    {
+      "contentLength": 243622944,
+      "gltfVersion": "2.0",
+      "tier": 0,
+      "type": "gltf",
+      "uri": "ue_plugin_archives/tier_0/vfgjddcew_tier_0.zip",
+      "version": 1
+    },
+    {
+      "contentLength": 76533576,
+      "gltfVersion": "2.0",
+      "tier": 1,
+      "type": "gltf",
+      "uri": "ue_plugin_archives/tier_1/vfgjddcew_tier_1.zip",
+      "version": 1
+    },
+    {
+      "contentLength": 20208264,
+      "gltfVersion": "2.0",
+      "tier": 2,
+      "type": "gltf",
+      "uri": "ue_plugin_archives/tier_2/vfgjddcew_tier_2.zip",
+      "version": 1
+    },
+    {
+      "contentLength": 1468625,
+      "gltfVersion": "2.0",
+      "tier": 3,
+      "type": "gltf",
+      "uri": "ue_plugin_archives/tier_3/vfgjddcew_tier_3.zip",
+      "version": 1
+    }
+  ],
+  "version": 2
+}

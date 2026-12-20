@@ -63,7 +63,7 @@ IntersectResult geo::Intersection(Segment a, Segment b) {
     // I am not proud of how this architecture works
     // It is very very very convoluted, but at this point this module has so much caveats
     // so that i would like to rewrite all of it into 3D, but there is not much time left before submission.
-    // I will 
+    // I will rewrite it later, i promise :)
     auto plane = glm::cross(a.GetDirection(), b.GetDirection());
     auto bitangent = glm::cross(a.GetDirection(), plane);
 
@@ -80,7 +80,7 @@ IntersectResult geo::Intersection(Segment a, Segment b) {
         Flatten( correction * b.GetDirection())
     );
 
-    // Allow fallback only if direction do not match
+    // Allow fallback only if directions do not match
     result.hasFallback = glm::abs(glm::dot(a.GetDirection(), b.GetDirection())) < 0.99f;
     result.fallback = a.Start + a.GetDirection() * correctedResult.leftDistance;
     return result;
