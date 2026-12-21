@@ -49,6 +49,10 @@ namespace geo {
     */
     IntersectResult Intersection(Segment a, Segment b);
 
+    bool SegmentsIntersect(Segment a, Segment b);
+
+
+
     /**
      * Intersection point between ray and plane
      * @param point ray origin point

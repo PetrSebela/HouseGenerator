@@ -8,6 +8,8 @@ class WallDecorator {
     std::vector<Wall> _walls;
 
     public:
+    float EntranceDirection = 0;
+
     WallDecorator();
     WallDecorator(const WallDecorator&) = delete;
     WallDecorator& operator=(const WallDecorator&) = delete;
@@ -23,6 +25,8 @@ class WallDecorator {
      * Removes all registered walls
      */
     void FlushRegistered();
+
+    SceneObject GenerateEntrance();
 
     /**
      * @return Vector of scene objects that include walls and spawned decorated objects

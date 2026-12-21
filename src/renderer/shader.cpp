@@ -42,6 +42,14 @@ GLuint Shader::LoadShaderFromFile(std::string path, GLuint type) {
     return shader;
 }
 
+void Shader::LoadPBRShader(std::string name, std::string albedoPath, std::string normalPath) {
+    auto albedo = Texture::LoadTexture(albedoPath.c_str());
+    auto normal = Texture::LoadTexture(normalPath.c_str());
+    auto shader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", name);
+    shader->SetTexture2D(GL_TEXTURE1, albedo);
+    shader->SetTexture2D(GL_TEXTURE2, normal);
+}
+
 std::shared_ptr<Shader> Shader::LoadShader(std::string vsPath, std::string fsPath, std::string name) {
     auto shader = std::shared_ptr<Shader>(new Shader(vsPath, fsPath, name));
     _loaded[name] = shader;
@@ -157,8 +165,8 @@ void Shader::SetupShaders() {
 
     LoadShader("assets/shaders/default.vert", "assets/shaders/floor.frag", "floor");
 
-    auto plasterAlbedo = Texture::LoadTexture("assets/textures/plaster/albedo.jpg");
-    auto plasterNormal = Texture::LoadTexture("assets/textures/plaster/normal.jpg");
+    auto plasterAlbedo = Texture::LoadTexture("assets/textures/stucco/albedo.jpg");
+    auto plasterNormal = Texture::LoadTexture("assets/textures/stucco/normal.jpg");
     auto wallShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "wall");
     wallShader->SetTexture2D(GL_TEXTURE1, plasterAlbedo);
     wallShader->SetTexture2D(GL_TEXTURE2, plasterNormal);
@@ -192,6 +200,18 @@ void Shader::SetupShaders() {
     auto ventShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/texture.frag", "vent");
     ventShader->SetTexture2D(GL_TEXTURE1, ventAlbedo);
     ventShader->SetTexture2D(GL_TEXTURE2, ventNormal);
+
+    LoadPBRShader(
+        "wood_light",
+        "assets/textures/wood_light/albedo.jpg",
+        "assets/textures/wood_light/normal.jpg"
+    );
+
+    LoadPBRShader(
+        "wood_dark",
+        "assets/textures/wood_dark/albedo.jpg",
+        "assets/textures/wood_dark/normal.jpg"
+    );
 
     auto windowShader = Shader::LoadShader("assets/shaders/default.vert", "assets/shaders/window.frag", "window");
     windowShader->SetTexture2D(GL_TEXTURE0, skyboxTexture);

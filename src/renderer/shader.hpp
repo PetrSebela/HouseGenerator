@@ -12,6 +12,7 @@
 /**
  * Abstraction on OpenGL programs and shader compilation
  */
+
 class Shader {
     GLuint _program = 0;    // Program ID
     std::string _name;
@@ -39,6 +40,7 @@ public:
      */
     static GLuint LoadShaderFromFile(std::string path, GLuint type);
 
+    static void LoadPBRShader(std::string name, std::string albedoPath, std::string normalPath);
     /**
      * Loads and compiles shader program
      * @param vsPath path to vertex shader

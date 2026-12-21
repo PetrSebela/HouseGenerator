@@ -7,12 +7,17 @@
 
 Wall::Wall(Segment bottom, Segment top) {
     _segments = Segment::ToSegments({bottom.Start, bottom.End, top.End, top.Start, bottom.Start});
-
     _tangent = bottom.GetDirection();
     _normal = glm::cross(_tangent, glm::normalize(top.Start - bottom.Start));
     _bitangent = glm::cross(_normal, _tangent);
-
     _origin = bottom.Start;
+    _width = bottom.GetLength();
+    _height = glm::length(bottom.Start - top.Start);
+    _bottom = bottom;
+    _top = top;
+
+    _id = INSTANCE_COUNTER;
+    INSTANCE_COUNTER++;
 }
 
 std::shared_ptr<Mesh> Wall::GetMesh() {

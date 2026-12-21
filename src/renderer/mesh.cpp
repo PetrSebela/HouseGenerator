@@ -3,6 +3,7 @@
 #include <fstream>
 #include <iostream>
 #include <ostream>
+#include "scene_object.hpp"
 
 #include "utils.hpp"
 
@@ -260,6 +261,85 @@ std::shared_ptr<Mesh> Mesh::Load(std::string path) {
         }
     }
     return std::make_shared<Mesh>(vertices, indices);
+}
+
+SceneObject Mesh::LoadModel(std::string path, std::vector<std::shared_ptr<Shader>> shaders) {
+    std::vector<SceneObject> objects;
+
+    std::vector<glm::vec3> positions;
+    std::vector<glm::vec3> normals;
+    std::vector<glm::vec2> uvs;
+    std::vector<Vertex> vertices;
+    std::vector<GLuint> indices;
+    int objectIndex = 0;
+
+    std::ifstream file(path);
+    if (!file.is_open()) {
+        throw std::runtime_error("Could not open " + path);
+    }
+
+    std::string line;
+    while (std::getline(file, line)) {
+        auto columns = Utils::Split(line, " ");
+        auto type = columns[0];
+
+        if (type == "o") {
+            if (vertices.size() == 0 || indices.size() == 0) {
+                continue;
+            }
+
+            auto mesh = std::make_shared<Mesh>(vertices, indices);
+            objects.emplace_back(mesh, shaders[objectIndex]);
+            objectIndex++;
+        }
+
+        if (type == "v") {
+            float x = std::stof(columns[1]);
+            float y = std::stof(columns[2]);
+            float z = std::stof(columns[3]);
+            positions.push_back(glm::vec3(x,y,z));
+        }
+        else if (type == "vn") {
+            float x = std::stof(columns[1]);
+            float y = std::stof(columns[2]);
+            float z = std::stof(columns[3]);
+            normals.push_back(glm::vec3(x,y,z));
+        }
+        else if (type == "vt") {
+            float u = std::stof(columns[1]);
+            float v = std::stof(columns[2]);
+            uvs.push_back(glm::vec2(u,v));
+        }
+        else if (type == "f") {
+            int base = vertices.size();
+            for (int i = 1; i < columns.size(); i++) {
+                auto vertexData = columns[i];
+                auto indices = Utils::Split(vertexData, "/");
+                auto position = std::stoi(indices[0]) - 1;
+                auto uv = std::stoi(indices[1]) - 1;
+                auto normal = std::stoi(indices[2]) - 1;
+
+                Vertex vertex{
+                    .position = positions[position],
+                    .normal = normals[normal],
+                    .UV = uvs[uv]
+                };
+                vertices.push_back(vertex);
+            }
+
+            for (int i = 1; i < columns.size() - 2; i++) {
+                indices.push_back(base);
+                indices.push_back(base + i);
+                indices.push_back(base + i + 1);
+            }
+        }
+    }
+
+    auto mesh = std::make_shared<Mesh>(vertices, indices);
+    objects.emplace_back(mesh, shaders[objectIndex]);
+    objectIndex++;
+
+    return SceneObject(objects);
 }
 
 std::shared_ptr<Mesh> Mesh::Transform(std::shared_ptr<Mesh> mesh, glm::mat4 transform) {

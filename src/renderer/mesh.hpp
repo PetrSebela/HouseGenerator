@@ -2,11 +2,15 @@
 
 #include <memory>
 
+#include "shader.hpp"
+#include "scene_object.hpp"
 #include "vertex.hpp"
 
 /**
  * Abstraction on OpenGL buffers representing mesh
  */
+class SceneObject;
+
 class Mesh {
     GLuint VAO, VBO, EBO;
     std::vector<Vertex> _vertices;
@@ -32,7 +36,11 @@ public:
     static std::shared_ptr<Mesh> Plane(float size);
     static std::shared_ptr<Mesh> Quad();
 
-    // Loads mesh in .obj format
+    // Loads single mesh from .obj file
     static std::shared_ptr<Mesh> Load(std::string path);
+
+    // Loads whole model stored in .obj file and assigns each mesh a shader
+    static SceneObject LoadModel(std::string path, std::vector<std::shared_ptr<Shader>> shaders);
+
     static std::shared_ptr<Mesh> Transform(std::shared_ptr<Mesh> mesh, glm::mat4 transform);
 };

@@ -15,8 +15,7 @@
  */
 class Generator {
     std::vector<Segment> _footprint; // Base building footprint segments
-    std::shared_ptr<SceneObject> _foundation = std::make_shared<SceneObject>();
-
+    std::vector<SceneObject> _foundation;
     std::vector<SceneObject> _walls;
     std::vector<SceneObject> _roof;
 public:
@@ -27,6 +26,7 @@ public:
     float Levels = 1;           // Number of stories
     float LevelHeight = 2.4f;   // Story height in meters
     float FoundationHeight = 0.4f;
+    float EntranceDirection = 0;
 
     Generator();
     ~Generator() = default;
@@ -36,6 +36,8 @@ public:
      * @param footprint Building footprint
      */
     void SetFootprint(std::vector<glm::vec3> footprint);
+
+    void UpdateConfig();
 
     /**
      * Regenerates building model

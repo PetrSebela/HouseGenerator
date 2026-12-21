@@ -14,10 +14,9 @@
 Generator::Generator() {
     Decorator = std::make_shared<WallDecorator>();
     RoofGenerator = std::make_shared<Roof>();
-    auto foundationShader = Shader::GetShaderByName("foundation");
-    _foundation->SetShader(foundationShader);
     RoofGenerator = std::make_shared<GabledRoof>();
 }
+
 
 void Generator::SetFootprint(std::vector<glm::vec3> footprint) {
     _footprint.clear();
@@ -28,17 +27,29 @@ void Generator::SetFootprint(std::vector<glm::vec3> footprint) {
     }
 }
 
+void Generator::UpdateConfig() {
+    Decorator->EntranceDirection = EntranceDirection;
+}
+
 void Generator::RefreshModel() {
+    _foundation.clear();
+
     Extruder foundation(_footprint);
+    foundation.MoveHead(glm::vec2(0.25,0.0));
     foundation.Extrude(glm::vec2(0, FoundationHeight));
-    foundation.Extrude(glm::vec2(0.2, 0));
-    foundation.Extrude(glm::vec2(0, -FoundationHeight));
+    _foundation.emplace_back(Wall::GetMesh(foundation.GetWalls()), Shader::GetShaderByName("foundation"));
 
-    _foundation->SetMesh(Wall::GetMesh(foundation.GetWalls()));
+    auto insulationBase = foundation.GetExtruderHead();
+    Extruder insulation(insulationBase);
+    insulation.Extrude(glm::vec2(-0.025,0));
+    insulation.Extrude(glm::vec2(0.0, 0.025));
+    insulation.Extrude(glm::vec2(0.025, 0.0));
+    insulation.Extrude(glm::vec2(0.0, 0.01));
+    insulation.Extrude(glm::vec2(-0.025, 0.0));
+    _foundation.emplace_back(Wall::GetMesh(insulation.GetWalls()), Shader::GetShaderByName("basalt"));
 
-    Extruder wall(_footprint);
-    wall.MoveHead(glm::vec2(0.1, FoundationHeight));
-    // for (auto i = 0; i < 4; i++)
+    auto wallBase = insulation.GetExtruderHead();
+    Extruder wall(wallBase);
     wall.Extrude(glm::vec2(0, LevelHeight));
 
     auto roofPerimeter = wall.GetExtruderHead();
@@ -51,7 +62,8 @@ void Generator::RefreshModel() {
 }
 
 void Generator::Draw() {
-    _foundation->Draw();
+    for (auto& part: _foundation)
+        part.Draw();
 
     for (auto& part: _walls)
         part.Draw();

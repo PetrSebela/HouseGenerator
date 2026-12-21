@@ -86,6 +86,11 @@ IntersectResult geo::Intersection(Segment a, Segment b) {
     return result;
 }
 
+bool geo::SegmentsIntersect(Segment a, Segment b) {
+    auto intersection = Intersection(a, b);
+    return intersection.leftDistance >= 0 && intersection.leftDistance <= a.GetLength() && intersection.rightDistance >= 0 && intersection.rightDistance < b.GetLength();
+}
+
 std::vector<Segment> geo::Raise(std::vector<Segment> &segments, float amount) {
     std::vector<Segment> offseted;
     for (auto segment: segments) {

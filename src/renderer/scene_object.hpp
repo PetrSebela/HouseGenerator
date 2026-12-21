@@ -7,6 +7,8 @@
 /**
  * Represents object in scene
  */
+class Mesh;
+
 class SceneObject {
     std::shared_ptr<Mesh> _mesh;
     std::shared_ptr<Shader> _shader;

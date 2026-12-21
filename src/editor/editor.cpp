@@ -87,6 +87,7 @@ void Editor::DrawUI() {
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
+
     auto viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(
         ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 10, viewport->WorkPos.y + 10),
@@ -154,6 +155,15 @@ void Editor::DrawUI() {
             _settingsChanged |= ImGui::SliderFloat("Right roof angle", &generator->RightDescriptor.angle, -45, 45);
         }
     }
+    ImVec2 prevPos  = ImGui::GetWindowPos();
+    prevSize = ImGui::GetWindowSize();
+    ImGui::End();
+
+    // Roof generator config
+    ImGui::Begin("Decorations", &_running, flags);
+    ImGui::SetWindowPos({prevPos.x + prevSize.x + 10, 10});
+    ImGui::Text("Decoration settings");
+    _settingsChanged |= ImGui::SliderFloat("Left roof angle", &_generator->EntranceDirection, 0, 360);
     ImGui::End();
 
     ImGui::Render();
@@ -353,6 +363,9 @@ void Editor::Run() {
     _running = true;
     while (_running) {
         _eventSystem->ProcessEvents();
+
+        if (_settingsChanged)
+            _generator->UpdateConfig();
 
         if (_settingsChanged || _footprint->WasModified() || _forceUpdates) {
             _generator->SetFootprint(_footprint->GetOutline());
