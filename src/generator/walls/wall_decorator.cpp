@@ -1,11 +1,14 @@
 #include "wall_decorator.hpp"
 
+#include <algorithm>
 #include <iostream>
 #include <ostream>
+#include <random>
 
 #include "decoration.hpp"
 #include "geometry.hpp"
 #include "gizmos.hpp"
+#include "random.hpp"
 
 WallDecorator::WallDecorator() {
 }
@@ -54,54 +57,101 @@ SceneObject WallDecorator::GenerateEntrance() {
         }
     }
 
-    auto& closestWall = _walls[wallIndex];
-    auto doorDecoration = Decoration::GetDecorationByName("door");
-    auto door = doorDecoration.GetSceneObject();
+    auto& target = _walls[wallIndex];
+    auto decoration = Decoration::GetDecorationByName("door");
+    auto door = decoration.GetSceneObject();
 
     glm::vec2 location = glm::vec2(0.5,0.001);
-    closestWall.AddCutout(
-        location,
-        doorDecoration.GetFootprint()
+    target.AddCutout(
+        location + decoration.GetFootprint() / 2.0f,
+        decoration.GetFootprint()
     );
 
-    door.SetPosition(closestWall.ToWallSpace(location + glm::vec2(doorDecoration.GetFootprint().x / 2, 0)));
-    door.Align(closestWall.GetNormal(), closestWall.GetBitangent());
+    target.TakeSpace(location.x, location.x + decoration.GetFootprint().x);
+
+    door.SetPosition(target.ToWallSpace(location + glm::vec2(decoration.GetFootprint().x / 2, 0)));
+    door.Align(target.GetNormal(), target.GetBitangent());
+
     return door;
 }
 
+std::vector<SceneObject> WallDecorator::DistributeEven(Decoration decoration, Wall &wall) {
+    std::vector<SceneObject> decorations;
+    auto sceneObject = decoration.GetSceneObject();
+    auto padding = decoration.GetPadding();
+    auto footprint = decoration.GetFootprint();
+
+    for (const auto& space: wall.GetFreeSpace()) {
+        auto width = space.y - space.x;
+        auto count = glm::floor(width / (footprint.x + padding.x));
+
+        auto spacing = (width - padding.x - count * (footprint.x + padding.x)) / count / 2;
+        auto offset = space.x + spacing + padding.x;
+
+        for (auto i = 0; i < count; i++) {
+            auto position = glm::vec2(offset, 2.05 - footprint.y);
+            wall.AddCutout(
+                position + footprint / 2.0f,
+                footprint
+            );
+
+            sceneObject.SetPosition(wall.ToWallSpace(position + footprint / 2.0f));
+            sceneObject.Align(wall.GetNormal(), wall.GetBitangent());
+            decorations.push_back(sceneObject);
+
+            offset += 2 * spacing;
+            offset += padding.x;
+            offset += footprint.x;
+        }
+    }
+
+    return decorations;
+}
+
+std::vector<SceneObject> WallDecorator::PlaceRandom(Decoration decoration, Wall &wall, float height) {
+    auto sceneObject = decoration.GetSceneObject();
+    auto padding = decoration.GetPadding();
+    auto footprint = decoration.GetFootprint();
+
+    auto spaces = wall.GetFreeSpace();
+    std::shuffle(spaces.begin(), spaces.end(), Random::GetGenerator());
+
+    for (const auto& space : spaces) {
+        auto width = space.y - space.x;
+        if (width < footprint.x + padding.x)
+            continue;
+
+        auto offset = space.x + Random::GetReal(padding.x, width - footprint.x - padding.x);
+        auto position = glm::vec2(offset + (footprint.x + padding.x) / 2.0f, height + (footprint.y + padding.y) / 2.0f);
+        sceneObject.SetPosition(wall.ToWallSpace(position));
+        sceneObject.Align(wall.GetNormal(), wall.GetBitangent());
+        return {sceneObject};
+    }
+    return {};
+}
+
+
 std::vector<SceneObject> WallDecorator::GetDecoratedWalls() {
-    auto gizmos = Gizmos::GetInstance();
     std::vector<SceneObject> decorations;
 
-
-    // std::unordered_map<Wall, std::vector<Decoration>> allocations;
-
-
+    std::shuffle(_walls.begin(), _walls.end(), Random::GetGenerator());
 
     decorations.push_back(GenerateEntrance());
 
-    // auto airconDecoration = Decoration::GetDecorationByName("aircon");
-    // auto aircon = airconDecoration.GetSceneObject();
-    //
-    // auto windowDecoration = Decoration::GetDecorationByName("door");
-    // auto window = windowDecoration.GetSceneObject();
+    auto window = Decoration::GetDecorationByName("window");
+    auto aircon = Decoration::GetDecorationByName("aircon");
+    auto vent = Decoration::GetDecorationByName("vent");
+
+    // Place windows
+    for (auto& wall : _walls) {
+        decorations.emplace_back(DistributeEven(window, wall));
+    }
+
+    for (int i = 0; i < 2; i++) {
+        decorations.emplace_back(PlaceRandom(aircon, _walls[i], 0));
+    }
 
     for (auto& wall : _walls) {
-    // wall.AddCutout(
-    //         glm::vec2(1 - 0.45,0.0001),
-    //         windowDecoration.GetFootprint()
-    //     );
-    //     window.SetPosition(wall.ToWallSpace(glm::vec2(1,0)));
-    //     window.Align(wall.GetNormal(), wall.GetBitangent());
-    //     decorations.push_back(window);
-    //
-    //     auto point = wall.ToWallSpace(glm::vec2(4,1) + airconDecoration.GetFootprint() / 2.0f);
-    //     aircon.SetPosition(point);
-    //     aircon.Align(wall.GetTangent(), wall.GetBitangent());
-    //     decorations.push_back(aircon);
-    //
-    //
-    //
         decorations.emplace_back(wall.GetMesh(), Shader::GetShaderByName("wall"));
     }
 

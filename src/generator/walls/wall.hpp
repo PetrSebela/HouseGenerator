@@ -20,6 +20,8 @@ class Wall {
     float _height;
     int _id;
 
+    std::vector<float> _space;
+
     inline static int INSTANCE_COUNTER = 0;
 
 public:
@@ -37,6 +39,10 @@ public:
      * @return Point in world space
      */
     glm::vec3 ToWallSpace(glm::vec2 position);
+
+    std::vector<glm::vec2> GetFreeSpace();
+
+    void TakeSpace(float from, float to);
 
     glm::vec3 GetTangent() const {return _tangent;}
     glm::vec3 GetBitangent() const {return _bitangent;}

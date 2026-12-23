@@ -13,7 +13,8 @@ void Decoration::LoadDecorations() {
            Mesh::Load("assets/models/aircon/aircon.obj"),
            Shader::GetShaderByName("aircon")
         ),
-        glm::vec2(0.807448, 0.76356),
+        glm::vec2(0.807448, 0.5),
+        glm::vec2(0.0),
         glm::vec2(0.0),
         false
     );
@@ -23,6 +24,7 @@ void Decoration::LoadDecorations() {
         Mesh::LoadModel("assets/models/window_large/window.obj", {Shader::GetShaderByName("wood_light"), Shader::GetShaderByName("window")}),
         glm::vec2(1.75, 1.2),
         glm::vec2(0.0),
+        glm::vec2(0.2),
         true
     );
 
@@ -31,6 +33,7 @@ void Decoration::LoadDecorations() {
         Mesh::LoadModel("assets/models/door/door.obj", {Shader::GetShaderByName("wood_light"), Shader::GetShaderByName("wood_light"), Shader::GetShaderByName("basalt"),  Shader::GetShaderByName("window")}),
         glm::vec2(0.9, 2.05),
         glm::vec2(0.45, 1.0251),
+        glm::vec2(0.0),
         true
     );
 
@@ -42,6 +45,7 @@ void Decoration::LoadDecorations() {
                 Shader::GetShaderByName("vent")),
         }),
         glm::vec2(0.25,0.25),
+        glm::vec2(0.0),
         glm::vec2(0.0),
         false
     );

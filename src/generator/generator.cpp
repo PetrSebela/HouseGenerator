@@ -5,6 +5,7 @@
 #include "extruder.hpp"
 #include "renderer/camera.hpp"
 #include "geometry.hpp"
+#include "random.hpp"
 #include "roof/roof.hpp"
 #include "roof/flat_roof.hpp"
 #include "renderer/texture.hpp"
@@ -32,6 +33,8 @@ void Generator::UpdateConfig() {
 }
 
 void Generator::RefreshModel() {
+    Random::Init(42);
+
     _foundation.clear();
 
     Extruder foundation(_footprint);
@@ -50,6 +53,7 @@ void Generator::RefreshModel() {
 
     auto wallBase = insulation.GetExtruderHead();
     Extruder wall(wallBase);
+    wall.Extrude(glm::vec2(0, LevelHeight));
     wall.Extrude(glm::vec2(0, LevelHeight));
 
     auto roofPerimeter = wall.GetExtruderHead();

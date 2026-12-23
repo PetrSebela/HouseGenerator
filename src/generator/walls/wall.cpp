@@ -16,6 +16,10 @@ Wall::Wall(Segment bottom, Segment top) {
     _bottom = bottom;
     _top = top;
 
+    // Not the best solution to keeping track of free space, but i dont have time to write propper aligning system
+    _space.push_back(0);
+    _space.push_back(bottom.GetLength());
+
     _id = INSTANCE_COUNTER;
     INSTANCE_COUNTER++;
 }
@@ -33,12 +37,40 @@ glm::vec3 Wall::ToWallSpace(glm::vec2 position) {
     return _origin + wallTransform * glm::vec3(position, 0);
 }
 
+std::vector<glm::vec2> Wall::GetFreeSpace() {
+    std::vector<glm::vec2> spaces;
+    for (int i = 0; i < _space.size() - 1; i += 2) {
+        spaces.emplace_back(_space[i], _space[i + 1]);
+    }
+    return spaces;
+}
+
+void Wall::TakeSpace(float from, float to) {
+    for (int i = 0; i < _space.size() - 1; i += 2) {
+        if (!(from > _space[i] && to < _space[i + 1])) {
+            continue;
+        }
+
+        _space.emplace(_space.begin() + i + 1, from);
+        _space.emplace(_space.begin() + i + 2, to);
+        return;
+    }
+}
+
 void Wall::AddCutout(glm::vec2 position, glm::vec2 size) {
+    auto half = size / 2.0f;
+    // AddCutout({
+    //     position + glm::vec2(0, 0),
+    //     position + glm::vec2(0, size.y),
+    //     position + glm::vec2(size.x, size.y),
+    //     position + glm::vec2(size.x, 0)
+    // });
+
     AddCutout({
-        position + glm::vec2(0, 0),
-        position + glm::vec2(0, size.y),
-        position + glm::vec2(size.x, size.y),
-        position + glm::vec2(size.x, 0)
+        position + glm::vec2(-half.x, -half.y),
+        position + glm::vec2(-half.x, half.y),
+        position + glm::vec2(half.x, half.y),
+        position + glm::vec2(half.x, -half.y)
     });
 }
 

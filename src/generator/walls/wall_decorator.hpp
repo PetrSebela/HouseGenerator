@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 
+#include "decoration.hpp"
 #include "scene_object.hpp"
 #include "wall.hpp"
 
@@ -28,8 +29,13 @@ class WallDecorator {
 
     SceneObject GenerateEntrance();
 
+    std::vector<SceneObject> DistributeEven(Decoration decoration, Wall& wall);
+
+    std::vector<SceneObject> PlaceRandom(Decoration decoration, Wall& wall, float height);
+
     /**
      * @return Vector of scene objects that include walls and spawned decorated objects
      */
     std::vector<SceneObject> GetDecoratedWalls();
+
 };
