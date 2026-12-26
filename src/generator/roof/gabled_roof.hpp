@@ -66,6 +66,8 @@ public:
     GabledRoof();
     ~GabledRoof() = default;
 
+    RoofType GetRoofType() override {return GABLED;}
+
     /**
      * Updates generator values based on provided parameter
      */

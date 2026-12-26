@@ -60,7 +60,6 @@ class Editor {
     double _lastFrameTime;      // Time at start of last frame
     bool _showGizmos = true;    // If gizmos should be drawn or not
     bool _forceUpdates = true;  // Updates building every frame (just to show gizmos)
-    bool _showHighQualityModel = false;
 
     // Generator settings flags
     bool _matchLeftRightRoofAngle = true;

@@ -5,7 +5,7 @@
 class FlatRoof : public Roof {
 
 public:
-    FlatRoof();
-    FlatRoof(std::vector<Segment> perimeter);
+    FlatRoof() = default;
+    RoofType GetRoofType() override {return FLAT;}
     std::vector<SceneObject> GetRoof() override;
 };

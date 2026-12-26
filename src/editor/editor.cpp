@@ -38,12 +38,6 @@ void Editor::RegisterCallbacks() {
 
         if (event->key.key == SDLK_U)
             _forceUpdates = !_forceUpdates;
-
-        if (event->key.key == SDLK_H) {
-            _showHighQualityModel = !_showHighQualityModel;
-            _settingsChanged = true;
-        }
-
         return false;
     });
 
@@ -144,10 +138,17 @@ void Editor::DrawUI() {
     ImGui::Begin("Roofs", &_running, flags);
     ImGui::SetWindowPos({previousPosition.x + previousSize.x + 20, 10});
     ImGui::Text("Roof settings");
-    _settingsChanged |= ImGui::Checkbox("Show high quality", &_showHighQualityModel);
+
+
+    auto roofType = static_cast<int>(_generator->RoofGenerator->GetRoofType());
+    const char* roofTypes[] = {"Flat", "Gabled"};
+    if (ImGui::Combo("Roof type", &roofType, roofTypes, 2)) {
+        _generator->SetRoofType(static_cast<RoofType>(roofType));
+        _settingsChanged |= true;
+    }
 
     if (auto generator = std::dynamic_pointer_cast<GabledRoof>(_generator->RoofGenerator)) {
-        generator->HighQuality = _showHighQualityModel;
+        _settingsChanged |= ImGui::Checkbox("Show high quality", &generator->HighQuality);
         _settingsChanged |= ImGui::DragFloat("RidgeOffset", &generator->RidgeOffset, 0.05, -100, 100);
         _settingsChanged |= ImGui::InputFloat("Ridge azimuth", &generator->RidgeAzimuth, 5, 5);
         generator->RidgeAzimuth = Utils::Mod(generator->RidgeAzimuth, 360);

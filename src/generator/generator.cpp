@@ -29,6 +29,18 @@ void Generator::SetFootprint(std::vector<glm::vec3> footprint) {
     }
 }
 
+void Generator::SetRoofType(RoofType type) {
+    switch (type) {
+        case FLAT:
+            RoofGenerator = std::make_shared<FlatRoof>();
+            break;
+
+        case GABLED:
+            RoofGenerator = std::make_shared<GabledRoof>();
+            break;
+    }
+}
+
 void Generator::RefreshModel() {
     Random::Init(Seed);
 

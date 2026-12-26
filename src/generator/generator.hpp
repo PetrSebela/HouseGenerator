@@ -40,13 +40,14 @@ public:
 
     static std::shared_ptr<Generator> GetInstance();
 
+
     /**
      * Updates building footprint
      * @param footprint Building footprint
      */
     void SetFootprint(std::vector<glm::vec3> footprint);
 
-    void UpdateConfig();
+    void SetRoofType(RoofType type);
 
     int GetFootprintSize() const {return _footprint.size();}
 
