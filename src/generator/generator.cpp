@@ -12,12 +12,13 @@
 #include "roof/gabled_roof.hpp"
 #include "roof/hipped_roof.hpp"
 
-Generator::Generator() {
-    Decorator = std::make_shared<WallDecorator>();
-    RoofGenerator = std::make_shared<Roof>();
-    RoofGenerator = std::make_shared<GabledRoof>();
+std::shared_ptr<Generator> Generator::GetInstance() {
+    auto generator = std::make_shared<Generator>(Generator());
+    generator->Decorator = std::make_shared<WallDecorator>(generator);
+    generator->RoofGenerator = std::make_shared<Roof>();
+    generator->RoofGenerator = std::make_shared<GabledRoof>();
+    return generator;
 }
-
 
 void Generator::SetFootprint(std::vector<glm::vec3> footprint) {
     _footprint.clear();
@@ -28,12 +29,8 @@ void Generator::SetFootprint(std::vector<glm::vec3> footprint) {
     }
 }
 
-void Generator::UpdateConfig() {
-    Decorator->EntranceDirection = EntranceDirection;
-}
-
 void Generator::RefreshModel() {
-    Random::Init(42);
+    Random::Init(Seed);
 
     _foundation.clear();
 
@@ -53,13 +50,15 @@ void Generator::RefreshModel() {
 
     auto wallBase = insulation.GetExtruderHead();
     Extruder wall(wallBase);
-    wall.Extrude(glm::vec2(0, LevelHeight));
-    wall.Extrude(glm::vec2(0, LevelHeight));
+    for (int i = 0; i < LevelCount; i++) {
+        wall.Extrude(glm::vec2(0, LevelHeight));
+    }
 
     auto roofPerimeter = wall.GetExtruderHead();
+
     RoofGenerator->SetPerimeter(roofPerimeter);
     _roof = RoofGenerator->GetRoof();
-
+    
     Decorator->FlushRegistered();
     Decorator->RegisterDecorated(wall.GetWalls());
     _walls = Decorator->GetDecoratedWalls();

@@ -35,14 +35,14 @@ std::vector<glm::vec3> GabledRoof::FillRegions(glm::vec3 origin, glm::vec3 colum
 
 std::shared_ptr<Mesh> GabledRoof::GetRoofBridgeWall() {
     std::vector<Segment> leftWallEdges, rightWallEdges;
-    auto ridgeWallDistances = geo::GetIntersections(SplitPoint, _ridge.GetDirection(), _perimeter);
+    auto ridgeWallDistances = geo::GetIntersections(_splitPoint, _ridge.GetDirection(), _perimeter);
 
     if (ridgeWallDistances.size() < 2)
         return std::make_shared<Mesh>();
 
     for (int i = 0; i < ridgeWallDistances.size() - 1; i += 2) {
-        glm::vec3 start = SplitPoint + _ridge.GetDirection() * ridgeWallDistances[i];
-        glm::vec3 end = SplitPoint + _ridge.GetDirection() * ridgeWallDistances[i + 1];
+        glm::vec3 start = _splitPoint + _ridge.GetDirection() * ridgeWallDistances[i];
+        glm::vec3 end = _splitPoint + _ridge.GetDirection() * ridgeWallDistances[i + 1];
 
         leftWallEdges.emplace_back(
             geo::RaycastPlane(start, glm::vec3(0,1,0), _leftPlane),
@@ -94,7 +94,7 @@ std::vector<SceneObject> GabledRoof::GenerateRidges(const Segment &ridge, float 
     auto ridgeIntersections = geo::GetIntersections(ridge.Start, ridge.GetDirection(), _perimeter);
     auto offsetIntersections = geo::GetIntersections(ridge.Start + ridge.GetTangent() * offset, ridge.GetDirection(), _perimeter);
 
-    if (ridgeIntersections.size() != offsetIntersections.size())
+    if (ridgeIntersections.size() != offsetIntersections.size() || ridgeIntersections.empty() || offsetIntersections.empty())
         return {};
 
     std::vector<SceneObject> ridges;
@@ -149,9 +149,12 @@ void GabledRoof::UpdateConfig() {
         return;
 
     float baseHeight = _perimeter[0].Start.y + 0.01f;
-    glm::vec3 splitDirection = glm::rotate(glm::identity<glm::mat4>(), glm::radians(RidgeAzimuth), glm::vec3(0,1,0)) * glm::vec4(0,0,1,1);
-    SplitPoint.y = baseHeight;
-    _ridge = Segment(SplitPoint + splitDirection * 25.0f, SplitPoint - splitDirection * 25.0f);
+
+    auto ridgeRotation = glm::rotate(glm::identity<glm::mat4>(), glm::radians(RidgeAzimuth), glm::vec3(0,1,0));
+    glm::vec3 splitDirection = ridgeRotation * glm::vec4(0,0,1,1);
+    _splitPoint = ridgeRotation * glm::vec4(RidgeOffset,0,0,1);
+    _splitPoint.y = baseHeight;
+    _ridge = Segment(_splitPoint + splitDirection * 25.0f, _splitPoint - splitDirection * 25.0f);
 
     float leftMax = 0;
     float rightMax = 0;
@@ -165,11 +168,11 @@ void GabledRoof::UpdateConfig() {
             rightMax = std::max(rightMax, distance);
     }
 
-    float leftMinHeight = glm::max(glm::tan( glm::radians(LeftDescriptor.angle)) * leftMax, LeftDescriptor.minRidgeHeight) + baseHeight;
-    float rightMinHeight = glm::max(glm::tan( glm::radians(RightDescriptor.angle)) * rightMax, RightDescriptor.minRidgeHeight) + baseHeight;
+    float leftMinHeight = glm::max(glm::tan(glm::radians(LeftDescriptor.angle)) * leftMax, LeftDescriptor.minRidgeHeight) + baseHeight;
+    float rightMinHeight = glm::max(glm::tan(glm::radians(RightDescriptor.angle)) * rightMax, RightDescriptor.minRidgeHeight) + baseHeight;
 
-    auto leftSplitPoint = glm::vec3(SplitPoint.x, MatchLeftRightRidge ? glm::max(leftMinHeight, rightMinHeight) : leftMinHeight, SplitPoint.z);
-    auto rightSplitPoint = glm::vec3(SplitPoint.x, MatchLeftRightRidge ? glm::max(leftMinHeight, rightMinHeight) : rightMinHeight, SplitPoint.z);
+    auto leftSplitPoint = glm::vec3(_splitPoint.x, MatchLeftRightRidge ? glm::max(leftMinHeight, rightMinHeight) : leftMinHeight, _splitPoint.z);
+    auto rightSplitPoint = glm::vec3(_splitPoint.x, MatchLeftRightRidge ? glm::max(leftMinHeight, rightMinHeight) : rightMinHeight, _splitPoint.z);
 
     _leftNormal = glm::angleAxis(glm::radians(-LeftDescriptor.angle), splitDirection) * glm::vec3(0,1,0);
     _leftTangent = glm::cross(_leftNormal, splitDirection);

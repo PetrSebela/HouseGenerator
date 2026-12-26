@@ -10,6 +10,8 @@
 #include "segment.hpp"
 #include "walls/wall_decorator.hpp"
 
+class WallDecorator;
+
 /**
  * The house generator himself
  */
@@ -18,6 +20,8 @@ class Generator {
     std::vector<SceneObject> _foundation;
     std::vector<SceneObject> _walls;
     std::vector<SceneObject> _roof;
+    Generator() = default;
+
 public:
     std::shared_ptr<WallDecorator> Decorator;
     std::shared_ptr<Roof> RoofGenerator;
@@ -26,10 +30,14 @@ public:
     float Levels = 1;           // Number of stories
     float LevelHeight = 2.4f;   // Story height in meters
     float FoundationHeight = 0.4f;
-    float EntranceDirection = 0;
+    float WindowFillPercentage = 0.5;
+    int LevelCount = 2;
+    int EntranceIndex = 0;
+    int Seed = 42;
 
-    Generator();
     ~Generator() = default;
+
+    static std::shared_ptr<Generator> GetInstance();
 
     /**
      * Updates building footprint

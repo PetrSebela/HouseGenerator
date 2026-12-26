@@ -2,16 +2,18 @@
 #include <vector>
 
 #include "decoration.hpp"
+#include "generator.hpp"
 #include "scene_object.hpp"
 #include "wall.hpp"
 
+class Generator;
+
 class WallDecorator {
     std::vector<Wall> _walls;
+    std::shared_ptr<Generator> _generator;
 
-    public:
-    float EntranceDirection = 0;
-
-    WallDecorator();
+public:
+    WallDecorator(std::shared_ptr<Generator> generator);
     WallDecorator(const WallDecorator&) = delete;
     WallDecorator& operator=(const WallDecorator&) = delete;
     

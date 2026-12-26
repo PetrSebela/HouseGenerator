@@ -48,7 +48,7 @@ public:
     glm::vec3 GetBitangent() const {return _bitangent;}
     glm::vec3 GetNormal() const {return _normal;}
 
-    float GetWidth() const {return _segments.size();}
+    float GetWidth() const {return _bottom.GetLength();}
     int GetID() const {return _id;}
     glm::vec3 GetOrigin() const {return _origin;}
     Segment GetBaseSegment() const {return _bottom;}

@@ -454,5 +454,5 @@ bool geo::IsInsideTriangle(glm::vec2 a, glm::vec2 b, glm::vec2 c, glm::vec2 poin
     float d1 = Cross(b - a, point - a);
     float d2 = Cross(c - b, point - b);
     float d3 = Cross(a - c, point - c);
-    return (d1 < 0 && d2 < 0 && d3 < 0) || (d1 > 0 && d2 > 0 && d3 > 0);
+    return (d1 <= 0 && d2 <= 0 && d3 <= 0) || (d1 >= 0 && d2 >= 0 && d3 >= 0);
 }

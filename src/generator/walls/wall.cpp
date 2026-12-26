@@ -59,12 +59,6 @@ void Wall::TakeSpace(float from, float to) {
 
 void Wall::AddCutout(glm::vec2 position, glm::vec2 size) {
     auto half = size / 2.0f;
-    // AddCutout({
-    //     position + glm::vec2(0, 0),
-    //     position + glm::vec2(0, size.y),
-    //     position + glm::vec2(size.x, size.y),
-    //     position + glm::vec2(size.x, 0)
-    // });
 
     AddCutout({
         position + glm::vec2(-half.x, -half.y),

@@ -15,6 +15,7 @@
 #include "scene_object.hpp"
 #include "event_system.hpp"
 #include "gizmos.hpp"
+#include "utils.hpp"
 #include "generator/generator.hpp"
 #include "glm/gtc/type_ptr.hpp"
 #include "roof/gabled_roof.hpp"
@@ -69,7 +70,7 @@ void Editor::RegisterCallbacks() {
         if (!_cameraPan)
             return false;
         _cameraOrbitPosition -= glm::vec3(event->motion.xrel / 10.0, event->motion.yrel / 10.0, 0);
-        // _cameraOrbitPosition.y = glm::clamp(_cameraOrbitPosition.y, -90.f + 1, -0.1f);
+        _cameraOrbitPosition.y = glm::clamp(_cameraOrbitPosition.y, -90.f + 1, -0.1f);
         return false;
     });
 
@@ -81,13 +82,15 @@ void Editor::RegisterCallbacks() {
 }
 
 void Editor::DrawUI() {
+    _settingsChanged = false;
+
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_AlwaysAutoResize;
 
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplSDL3_NewFrame();
     ImGui::NewFrame();
 
-
+    // Rendering settings
     auto viewport = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(
         ImVec2(viewport->WorkPos.x + viewport->WorkSize.x - 10, viewport->WorkPos.y + 10),
@@ -95,9 +98,9 @@ void Editor::DrawUI() {
         ImVec2(1.0f, 0.0f)
     );
 
-    // Rendering
     ImGui::Begin("Rendering", &_running, flags);
     ImGui::Text("Rendering");
+
     auto deltaMilis = (SDL_GetTicksNS() - _lastFrameTime) / 1000000.0f;
     _frametimes.push_back(deltaMilis);
     if (_frametimes.size() > 100)
@@ -107,33 +110,47 @@ void Editor::DrawUI() {
     auto avg = std::accumulate(_frametimes.begin(), _frametimes.end(), 0.0f) / _frametimes.size();
     ImGui::Text("Frametime (last 100 avg): %lf ms", avg);
     ImGui::PlotLines("Frametimes", _frametimes.data(), _frametimes.size());
+
     const char* items[] = {"Composite", "Albedo", "Position", "Normal", "Depth", "Shadow", "PP Target"};
     ImGui::Combo("Buffer view", (int*)&_bufferView, items, 7);
     ImGui::End();
 
+    ImVec2 previousSize(0,0);
+    ImVec2 previousPosition(0,0);
+
     // Generator config
-    ImGui::Begin("Generator", &_running, flags);
-    ImGui::Text("Generator");
+    ImGui::Begin("Editor", &_running, flags);
+    ImGui::Text("Editor");
     ImGui::SetWindowPos({10, 10});
     ImGui::Checkbox("Use wireframe", &_wireframe);
     ImGui::Checkbox("Relax selected", &_footprint->Relax);
     ImGui::Checkbox("Snap to grid", &_footprint->SnapToGrid);
     ImGui::SliderFloat("Grid size", &_footprint->GridSize, 0.01, 1.0f);
-    auto prevSize = ImGui::GetWindowSize();
-
-    // Roof generator config
+    previousSize = ImGui::GetWindowSize();
+    previousPosition = ImGui::GetWindowPos();
     ImGui::End();
-    ImGui::Begin("Roofs", &_running, flags);
-    ImGui::SetWindowPos({prevSize.x + 20, 10});
 
+    ImGui::Begin("Facade", &_running, flags);
+    ImGui::Text("Facade");
+    ImGui::SetWindowPos({previousPosition.x + previousSize.x + 20, 10});
+
+    _settingsChanged |= ImGui::InputInt("Story count", &_generator->LevelCount,1,1);
+    _generator->LevelCount = glm::max(_generator->LevelCount, 1);
+
+    previousSize = ImGui::GetWindowSize();
+    previousPosition = ImGui::GetWindowPos();
+    ImGui::End();
+
+    ImGui::Begin("Roofs", &_running, flags);
+    ImGui::SetWindowPos({previousPosition.x + previousSize.x + 20, 10});
     ImGui::Text("Roof settings");
-    _settingsChanged = false;
     _settingsChanged |= ImGui::Checkbox("Show high quality", &_showHighQualityModel);
 
     if (auto generator = std::dynamic_pointer_cast<GabledRoof>(_generator->RoofGenerator)) {
         generator->HighQuality = _showHighQualityModel;
-        _settingsChanged |= ImGui::DragFloat3("Split point", glm::value_ptr(generator->SplitPoint), 0.05, -100, 100);
-        _settingsChanged |= ImGui::DragFloat("Ridge azimuth", &generator->RidgeAzimuth, 0.05, 0, 360);
+        _settingsChanged |= ImGui::DragFloat("RidgeOffset", &generator->RidgeOffset, 0.05, -100, 100);
+        _settingsChanged |= ImGui::InputFloat("Ridge azimuth", &generator->RidgeAzimuth, 5, 5);
+        generator->RidgeAzimuth = Utils::Mod(generator->RidgeAzimuth, 360);
 
         _settingsChanged |= ImGui::Checkbox("Match left-right ridge line", &generator->MatchLeftRightRidge);
         if (generator->MatchLeftRightRidge) {
@@ -155,17 +172,18 @@ void Editor::DrawUI() {
             _settingsChanged |= ImGui::SliderFloat("Right roof angle", &generator->RightDescriptor.angle, -45, 45);
         }
     }
-    ImVec2 prevPos  = ImGui::GetWindowPos();
-    prevSize = ImGui::GetWindowSize();
+    previousSize = ImGui::GetWindowSize();
+    previousPosition = ImGui::GetWindowPos();
     ImGui::End();
 
     // Roof generator config
     ImGui::Begin("Decorations", &_running, flags);
-    ImGui::SetWindowPos({prevPos.x + prevSize.x + 10, 10});
+    ImGui::SetWindowPos({previousPosition.x + previousSize.x + 20, 10});
     ImGui::Text("Decoration settings");
-    _settingsChanged |= ImGui::SliderFloat("Left roof angle", &_generator->EntranceDirection, 0, 360);
+    _settingsChanged |= ImGui::InputInt("Seed", &_generator->Seed);
+    _settingsChanged |= ImGui::SliderFloat("Window fill [%]", &_generator->WindowFillPercentage, 0, 1);
+    _settingsChanged |= ImGui::InputInt("Door wall", &_generator->EntranceIndex);
     ImGui::End();
-
     ImGui::Render();
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }
@@ -358,14 +376,11 @@ void Editor::Run() {
     postProcessShader->SetTexture2D(GL_TEXTURE3, _depthBuffer);
     postProcessShader->SetTexture2D(GL_TEXTURE4, _shadowMapTexture);
     postProcessShader->SetTexture2D(GL_TEXTURE5, _postProcessMask);
-    _generator = std::make_shared<Generator>();
+    _generator = Generator::GetInstance();
 
     _running = true;
     while (_running) {
         _eventSystem->ProcessEvents();
-
-        if (_settingsChanged)
-            _generator->UpdateConfig();
 
         if (_settingsChanged || _footprint->WasModified() || _forceUpdates) {
             _generator->SetFootprint(_footprint->GetOutline());

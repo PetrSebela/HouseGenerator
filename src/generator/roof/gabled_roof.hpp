@@ -48,18 +48,23 @@ class GabledRoof : public Roof {
      */
     std::vector<SceneObject> GenerateGutters(std::vector<std::vector<Segment>> segments);
 
+    // Generates roof ridge
     std::vector<SceneObject> GenerateRidges(const Segment& ridge, float offset);
 
+    glm::vec3 _splitPoint;
+
 public:
-    glm::vec3 SplitPoint = glm::vec3(0.0f);   // Point through which the roof ridge passes (y coordinate is ignored)
     bool MatchLeftRightRidge = true;                // If left and right side ridges should match
     bool HighQuality = false;                       // If high quality roof model should be generated
 
-    RoofPlaneDescriptor LeftDescriptor;     // Left roof descriptor
-    RoofPlaneDescriptor RightDescriptor;    // Right roof descriptor
-    float RidgeAzimuth = 45.0f;             // Roof ridge direction
+    RoofPlaneDescriptor LeftDescriptor;     // Basic parameters of left roof side
+    RoofPlaneDescriptor RightDescriptor;    // Basic parameters of right roof side
+
+    float RidgeOffset = 0.0f;              // How much is the ridge offset from center
+    float RidgeAzimuth = 0.0f;             // Roof ridge direction
 
     GabledRoof();
+    ~GabledRoof() = default;
 
     /**
      * Updates generator values based on provided parameter
