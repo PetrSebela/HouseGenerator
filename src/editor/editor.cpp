@@ -30,7 +30,7 @@ void Editor::RegisterCallbacks() {
     });
 
     _eventSystem->RegisterEvent(SDL_EVENT_KEY_DOWN, [this](const SDL_Event *event) {
-        if (event->key.key == SDLK_W)
+        if (event->key.key == SDLK_R)
             _wireframe = !_wireframe;
 
         if (event->key.key == SDLK_G)
@@ -38,6 +38,66 @@ void Editor::RegisterCallbacks() {
 
         if (event->key.key == SDLK_U)
             _forceUpdates = !_forceUpdates;
+
+        if (event->key.key == SDLK_C) {
+            _cameraControlMode = _cameraControlMode == Orbit ? FirstPerson : Orbit;
+
+            if (_cameraControlMode == FirstPerson) {
+                _wishDirection = glm::vec3(0);
+                _cameraPosition = PolarToWorld(_cameraOrbitPosition) + _cameraCenter;
+            }
+
+            SDL_SetWindowRelativeMouseMode(_window, _cameraControlMode == FirstPerson);
+        }
+
+        // First person camera direction controls
+        if (event->key.repeat == true)
+            return false;
+
+        if (event->key.key == SDLK_W) {
+            _wishDirection.z += 1;
+        }
+        if (event->key.key == SDLK_S) {
+            _wishDirection.z -= 1;
+        }
+        if (event->key.key == SDLK_D) {
+            _wishDirection.x -= 1;
+        }
+        if (event->key.key == SDLK_A) {
+            _wishDirection.x += 1;
+        }
+        if (event->key.key == SDLK_SPACE) {
+            _wishDirection.y += 1;
+        }
+        if (event->key.key == SDLK_LSHIFT) {
+            _wishDirection.y -= 1;
+        }
+
+        return false;
+    });
+
+    _eventSystem->RegisterEvent(SDL_EVENT_KEY_UP, [this](const SDL_Event *event) {
+        if (event->key.repeat == true)
+            return false;
+
+        if (event->key.key == SDLK_W) {
+            _wishDirection.z += -1;
+        }
+        if (event->key.key == SDLK_S) {
+            _wishDirection.z -= -1;
+        }
+        if (event->key.key == SDLK_D) {
+            _wishDirection.x -= -1;
+        }
+        if (event->key.key == SDLK_A) {
+            _wishDirection.x += -1;
+        }
+        if (event->key.key == SDLK_SPACE) {
+            _wishDirection.y += -1;
+        }
+        if (event->key.key == SDLK_LSHIFT) {
+            _wishDirection.y -= -1;
+        }
         return false;
     });
 
@@ -60,17 +120,22 @@ void Editor::RegisterCallbacks() {
         return false;
     });
 
-    _eventSystem->RegisterEvent(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event *event) {
-        if (!_cameraPan)
-            return false;
-        _cameraOrbitPosition -= glm::vec3(event->motion.xrel / 10.0, event->motion.yrel / 10.0, 0);
-        _cameraOrbitPosition.y = glm::clamp(_cameraOrbitPosition.y, -90.f + 1, -0.1f);
-        return false;
-    });
-
     _eventSystem->RegisterEvent(SDL_EVENT_WINDOW_RESIZED, [this](const SDL_Event *event) {
         SDL_GetWindowSize(_window, &_windowWidth, &_windowHeight);
         _camera->SetAspectRatio((float) _windowWidth / (float) _windowHeight);
+        return false;
+    });
+
+
+    _eventSystem->RegisterEvent(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event *event) {
+        _cameraRotation -= glm::vec2(event->motion.xrel, event->motion.yrel) / 15.0f;
+        _cameraRotation.y = glm::clamp(_cameraRotation.y, -90.f + 1, 90 - 0.1f);
+
+        if (!_cameraPan)
+            return false;
+
+        _cameraOrbitPosition -= glm::vec3(event->motion.xrel / 10.0, event->motion.yrel / 10.0, 0);
+        _cameraOrbitPosition.y = glm::clamp(_cameraOrbitPosition.y, -90.f + 1, -0.1f);
         return false;
     });
 }
@@ -249,7 +314,6 @@ Editor::Editor(SDL_Window *window, SDL_GLContext context) {
     _eventSystem = std::make_shared<EventSystem>();
     _footprint = std::make_shared<Footprint>(this);
 
-
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGui_ImplSDL3_InitForOpenGL(_window, _context);
@@ -389,9 +453,20 @@ void Editor::Run() {
             _generator->RefreshModel();
         }
 
-        auto pos = PolarToWorld(_cameraOrbitPosition) + _cameraCenter;
-        _camera->SetPosition(pos);
-        _camera->LookAt(_cameraCenter);
+        if (_cameraControlMode == Orbit) {
+            auto position = PolarToWorld(_cameraOrbitPosition) + _cameraCenter;
+            _camera->SetPosition(position);
+            _camera->LookAt(_cameraCenter);
+        }
+        else {
+            auto yaw = glm::rotate(glm::identity<glm::mat4>(), glm::radians(_cameraRotation.x), glm::vec3(0.0f, 1.0f, 0.0f));
+            auto pitch = glm::rotate(glm::identity<glm::mat4>(), glm::radians(_cameraRotation.y), glm::vec3(-1.0f, 0.0f, 0.0f));
+            auto rotation = yaw * pitch;
+
+             _cameraPosition += yaw * glm::vec4(_wishDirection, 1) * 0.025f;
+            _camera->SetPosition(_cameraPosition);
+            _camera->LookAt(_cameraPosition + glm::vec3(rotation * glm::vec4(0, 0, 1, 1)));
+        }
 
         Shader::SetGlobalMatrix4x4("light", _shadowCamera->GetMatrix());
         Shader::SetGlobalMatrix4x4("view", _camera->GetMatrix());

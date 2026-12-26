@@ -23,6 +23,11 @@ enum BufferView {
     PostProcessMask,
 };
 
+enum CameraControlMode {
+    FirstPerson,
+    Orbit,
+};
+
 /**
  * Class representing editor functionality
  * Contains main event and render loops
@@ -66,8 +71,14 @@ class Editor {
 
     bool _settingsChanged = false;
 
+    CameraControlMode _cameraControlMode = Orbit;
+    // Orbit variables
     glm::vec3 _cameraOrbitPosition = glm::vec3(0.0f, -10.0f, 15.0f);
     glm::vec3 _cameraCenter = glm::vec3(0.0f, 0.5f, 0.0f);
+    // Fps variables
+    glm::vec3 _wishDirection;
+    glm::vec3 _cameraPosition;
+    glm::vec2 _cameraRotation;
 
     BufferView _bufferView = Composite;
     RenderPass _renderPass = RenderPass::Light;
