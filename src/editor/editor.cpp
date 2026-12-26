@@ -182,6 +182,7 @@ void Editor::DrawUI() {
     ImGui::Text("Decoration settings");
     _settingsChanged |= ImGui::InputInt("Seed", &_generator->Seed);
     _settingsChanged |= ImGui::SliderFloat("Window fill [%]", &_generator->WindowFillPercentage, 0, 1);
+    _settingsChanged |= ImGui::SliderFloat("Aircon prob [%]", &_generator->AirconProbability, 0, 1);
     _settingsChanged |= ImGui::InputInt("Door wall", &_generator->EntranceIndex);
     ImGui::End();
     ImGui::Render();

@@ -31,6 +31,7 @@ public:
     float LevelHeight = 2.4f;   // Story height in meters
     float FoundationHeight = 0.4f;
     float WindowFillPercentage = 0.5;
+    float AirconProbability = 0.1;
     int LevelCount = 2;
     int EntranceIndex = 0;
     int Seed = 42;
@@ -46,6 +47,8 @@ public:
     void SetFootprint(std::vector<glm::vec3> footprint);
 
     void UpdateConfig();
+
+    int GetFootprintSize() const {return _footprint.size();}
 
     /**
      * Regenerates building model

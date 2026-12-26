@@ -9,6 +9,7 @@
 #include "geometry.hpp"
 #include "gizmos.hpp"
 #include "random.hpp"
+#include "utils.hpp"
 
 WallDecorator::WallDecorator(std::shared_ptr<Generator> generator) {
     _generator = generator;
@@ -27,38 +28,11 @@ void WallDecorator::FlushRegistered() {
 }
 
 SceneObject WallDecorator::GenerateEntrance() {
-    // glm::vec3 direction = glm::rotate(glm::identity<glm::mat4>(), glm::radians(EntranceDirection), glm::vec3(0,1,0)) * glm::vec4(0,0,1,1);
 
-    // glm::vec3 sum(0);
-    // for (const auto& wall : _walls) {
-        // sum += wall.GetOrigin();
-    // }
-    // auto center = sum / static_cast<float>(_walls.size());
-    // auto ray = Segment(center + direction * 25.0f, center - direction * 25.0f);
+    std::sort(_walls.begin(), _walls.end(),[](const Wall &a, const Wall &b) {return a.GetID() < b.GetID();});
+    auto wallIndex = Utils::Mod(_generator->EntranceIndex, _generator->GetFootprintSize());
+    auto& target = _walls[wallIndex];
 
-    // Choose closest segment
-    // int wallIndex = -1;
-    // float closestDistance = std::numeric_limits<float>::max();
-
-    // for (int i = 0; i < _walls.size(); i++) {
-
-        // auto wall = _walls[i];
-        // This checks if two segments overlaps
-    //     if (!geo::SegmentsIntersect(wall.GetBaseSegment(), ray)) {
-    //         continue;
-    //     }
-    //
-    //     // This returns intersection point even if it lies outside segment bounds, kinda stupid i know :|
-    //     auto intersection = geo::Intersection(wall.GetBaseSegment(), ray);
-    //     auto distance = glm::distance(geo::Flatten(center + direction * 25.0f), intersection.point);
-    //
-    //     if (distance < closestDistance) {
-    //         closestDistance = distance;
-    //         wallIndex = i;
-    //     }
-    // }
-
-    auto& target = _walls[_generator->EntranceIndex];
     auto decoration = Decoration::GetDecorationByName("door");
     auto door = decoration.GetSceneObject();
 
@@ -155,12 +129,16 @@ std::vector<SceneObject> WallDecorator::GetDecoratedWalls() {
     auto vent = Decoration::GetDecorationByName("vent");
 
     // Place windows
+    Random::Init(_generator->Seed);
     for (auto& wall : _walls) {
         decorations.emplace_back(DistributeEven(window, wall));
     }
 
-    for (int i = 0; i < 2; i++) {
-        decorations.emplace_back(PlaceRandom(aircon, _walls[i], 0));
+    Random::Init(_generator->Seed);
+    for (auto& wall : _walls) {
+        if (Random::GetReal(0,1) > _generator->AirconProbability)
+            continue;
+        decorations.emplace_back(PlaceRandom(aircon, wall, 0));
     }
 
     for (auto& wall : _walls) {

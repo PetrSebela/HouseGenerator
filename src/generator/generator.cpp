@@ -58,7 +58,7 @@ void Generator::RefreshModel() {
 
     RoofGenerator->SetPerimeter(roofPerimeter);
     _roof = RoofGenerator->GetRoof();
-    
+
     Decorator->FlushRegistered();
     Decorator->RegisterDecorated(wall.GetWalls());
     _walls = Decorator->GetDecoratedWalls();
