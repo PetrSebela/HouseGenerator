@@ -36,7 +36,7 @@ class GabledRoof : public Roof {
     /**
      * @return Mesh that fills vertical void between two roof sides if they are at different heights
      */
-    std::shared_ptr<Mesh> GetRoofBridgeWall();
+    std::vector<SceneObject> GetRoofBridgeWall();
 
     /**
      * Projects segments onto the roof
@@ -51,7 +51,11 @@ class GabledRoof : public Roof {
     // Generates roof ridge
     std::vector<SceneObject> GenerateRidges(const Segment& ridge, float offset);
 
+    std::vector<SceneObject> GetWalls();
+
     glm::vec3 _splitPoint;
+
+    std::vector<Segment> _overhangPerimeter;
 
 public:
     bool MatchLeftRightRidge = true;                // If left and right side ridges should match
@@ -62,6 +66,9 @@ public:
 
     float RidgeOffset = 0.0f;              // How much is the ridge offset from center
     float RidgeAzimuth = 0.0f;             // Roof ridge direction
+    float Overhang = 0.25f;
+    float RoofThickness = 0.03f;
+
 
     GabledRoof();
     ~GabledRoof() = default;

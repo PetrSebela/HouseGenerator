@@ -131,7 +131,7 @@ std::vector<Segment> geo::ConnectNeighbours(std::vector<Segment> &segments, bool
 
 std::shared_ptr<Mesh> geo::BridgeSegments(std::vector<Segment> &a, std::vector<Segment> &b) {
     if (a.size() != b.size())
-        throw std::invalid_argument("Bridge operation requires same amount of segments on each side");
+         throw std::invalid_argument("Bridge operation requires same amount of segments on each side");
 
     std::vector<Vertex> vertices;
     std::vector<GLuint> indices;
