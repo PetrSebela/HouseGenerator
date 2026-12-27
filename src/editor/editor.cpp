@@ -40,14 +40,15 @@ void Editor::RegisterCallbacks() {
             _forceUpdates = !_forceUpdates;
 
         if (event->key.key == SDLK_C) {
-            _cameraControlMode = _cameraControlMode == Orbit ? FirstPerson : Orbit;
+            _cameraControlMode = _cameraControlMode == ORBIT ? FIRST_PERSON : ORBIT;
 
-            if (_cameraControlMode == FirstPerson) {
+            if (_cameraControlMode == FIRST_PERSON) {
                 _wishDirection = glm::vec3(0);
                 _cameraPosition = PolarToWorld(_cameraOrbitPosition) + _cameraCenter;
+                _cameraRotation = glm::vec2(_cameraOrbitPosition.x + 180, _cameraOrbitPosition.y);
             }
 
-            SDL_SetWindowRelativeMouseMode(_window, _cameraControlMode == FirstPerson);
+            SDL_SetWindowRelativeMouseMode(_window, _cameraControlMode == FIRST_PERSON);
         }
 
         // First person camera direction controls
@@ -77,6 +78,7 @@ void Editor::RegisterCallbacks() {
     });
 
     _eventSystem->RegisterEvent(SDL_EVENT_KEY_UP, [this](const SDL_Event *event) {
+        // First person camera direction controls
         if (event->key.repeat == true)
             return false;
 
@@ -128,14 +130,17 @@ void Editor::RegisterCallbacks() {
 
 
     _eventSystem->RegisterEvent(SDL_EVENT_MOUSE_MOTION, [this](const SDL_Event *event) {
-        _cameraRotation -= glm::vec2(event->motion.xrel, event->motion.yrel) / 15.0f;
-        _cameraRotation.y = glm::clamp(_cameraRotation.y, -90.f + 1, 90 - 0.1f);
+        if (_cameraControlMode == FIRST_PERSON) {
+            _cameraRotation -= glm::vec2(event->motion.xrel, event->motion.yrel) / 15.0f;
+            _cameraRotation.y = glm::clamp(_cameraRotation.y, -90.f + 1, 90 - 0.1f);
+        }
+        else {
+            if (!_cameraPan)
+                return false;
 
-        if (!_cameraPan)
-            return false;
-
-        _cameraOrbitPosition -= glm::vec3(event->motion.xrel / 10.0, event->motion.yrel / 10.0, 0);
-        _cameraOrbitPosition.y = glm::clamp(_cameraOrbitPosition.y, -90.f + 1, -0.1f);
+            _cameraOrbitPosition -= glm::vec3(event->motion.xrel / 10.0, event->motion.yrel / 10.0, 0);
+            _cameraOrbitPosition.y = glm::clamp(_cameraOrbitPosition.y, -90.f + 1, -0.1f);
+        }
         return false;
     });
 }
@@ -453,7 +458,7 @@ void Editor::Run() {
             _generator->RefreshModel();
         }
 
-        if (_cameraControlMode == Orbit) {
+        if (_cameraControlMode == ORBIT) {
             auto position = PolarToWorld(_cameraOrbitPosition) + _cameraCenter;
             _camera->SetPosition(position);
             _camera->LookAt(_cameraCenter);

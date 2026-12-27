@@ -24,8 +24,8 @@ enum BufferView {
 };
 
 enum CameraControlMode {
-    FirstPerson,
-    Orbit,
+    FIRST_PERSON,
+    ORBIT,
 };
 
 /**
@@ -71,7 +71,7 @@ class Editor {
 
     bool _settingsChanged = false;
 
-    CameraControlMode _cameraControlMode = Orbit;
+    CameraControlMode _cameraControlMode = ORBIT;
     // Orbit variables
     glm::vec3 _cameraOrbitPosition = glm::vec3(0.0f, -10.0f, 15.0f);
     glm::vec3 _cameraCenter = glm::vec3(0.0f, 0.5f, 0.0f);
