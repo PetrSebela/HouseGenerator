@@ -16,7 +16,7 @@ void Extruder::MoveHead(glm::vec2 offset) {
     _active = geo::Raise(_active, offset.y);
     _active = geo::Inset(_active, offset.x);
     _active = geo::ConnectNeighbours(_active, _loop);
-    _frame.push_back(_active);
+    // _frame.push_back(_active);
 }
 
 void Extruder::Extrude(glm::vec2 offset) {
